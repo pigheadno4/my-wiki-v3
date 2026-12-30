@@ -2,9 +2,10 @@
 title: "GitHub: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-04-17
-date_updated: 2026-12-19
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
@@ -31,7 +32,38 @@ The prior checkpoint `default-branch@c4333b4`, exact SHA `c4333b444368a67ad54fa4
 
 The previous checkpoint is `default-branch@8c60d0d`, committed November 11 and ingested November 30, 2026. It changes only the Nequi and PSE HTML examples' Address Line 2 validation.
 
-The latest locally ingested checkpoint is `default-branch@a8cdccf`, collected and ingested December 19, 2026: adopts the new v6-default package majors, migrates sample sessions to callbacks, and adds twelve integration guide files. The previous checkpoint `default-branch@b724ff9` is the December 13 dependency-only baseline.
+The latest locally ingested checkpoint, `default-branch@54e132e` (December 30, 2026), expands the checkout and vaulting guides without changing the runnable sample. The December 19 checkpoint `default-branch@a8cdccf` adopted the new v6-default package majors, migrated sample sessions to callbacks and added twelve guides. The December 13 checkpoint `default-branch@b724ff9` was dependency-only.
+
+## Change from `a8cdccf` to `54e132e`
+
+**Documentation only.** At `default-branch@54e132e` the [guide index](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/README.md) adds [prerequisites and server endpoints](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/00-before-you-begin.md) and a [go-live checklist](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/08-go-live.md). The other twelve guide files changed. The runnable HTML, React, TypeScript and Node code and dependency declarations did not. This is sample guidance, not a package release, proof of hosted SDK behavior or merchant eligibility.
+
+### Checkout: approval versus payment
+
+The [one-time guide](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/05a-one-time-payment-session.md#L67) illustrates an order priced and captured by the server with `intent: "CAPTURE"`. The session's `commit` controls buyer confirmation, not the API intent. With Pay Now (default `true`), return the capture work from `onApprove` and reject failures. With Continue (`false`), retain the approved ID and capture after the buyer confirms the final amount on the merchant site. Neither mode demonstrates an `AUTHORIZE` integration.
+
+> [!warning] Contradiction - the demo's success alert is not a capture check
+> [Step 8](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/08-go-live.md#L19) says "Mark an order as paid only when the capture status is `COMPLETED`." Step 5a asks for `Prefer: return=representation`; keep `PENDING` open and reconcile the outcome, for example via `PAYMENT.CAPTURE.COMPLETED` or `PAYMENT.CAPTURE.DENIED`. The [Node handler](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/server/node/src/routes/ordersRouteHandler.ts#L550) still requests `return=minimal` and forwards the result. The [HTML sample](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/client/components/paypalPayments/oneTimePayment/html/src/recommended/app.js#L69) announces capture after an HTTP success without checking the capture status. See [[paypal-checkout]].
+
+### Save without purchase versus returning-buyer checkout
+
+The [PayPal save session](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/05b-save-payment-session.md#L64) still uses a server-issued browser client token, `VAULT_WITHOUT_PAYMENT` eligibility and a `createVaultSetupToken` callback returning `{ vaultSetupToken }`. On approval the server exchanges that setup token and stores the permanent payment token against the signed-in customer. Resolve the approval promise only after saving succeeds, and reject failures. No purchase occurs.
+
+> [!warning] Contradiction - production storage versus local testing
+> [Step 7b at a8cdccf](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/07b-save-payment-complete-example.md#L66) logged the payment and customer IDs. [Step 7b now](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/07b-save-payment-complete-example.md#L65) expects only a status. [Step 8](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/08-go-live.md#L20) says "The payment token is never logged or sent to the page". Yet the unchanged [Node exchange](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/server/node/src/routes/vaultRouteHandler.ts#L91) returns both IDs for local testing and its [database function](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/server/node/src/routes/vaultRouteHandler.ts#L114) is empty. The [HTML demo](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/client/components/paypalPayments/savePayment/html/src/app.js#L42) logs and displays the IDs. Neither its `SUCCESS` nor HTTP 2xx proves storage. Even the revised [guide helper](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/07b-save-payment-complete-example.md#L113) checks only HTTP success: an error status in a 2xx body would be logged, not rejected. See [[paypal-vault]].
+
+The separate [View/Edit sample](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/client/components/paypalPayments/savedPaymentMethods/html/src/app.js#L58) is unchanged. Its [client token](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/server/node/src/routes/authRouteHandler.ts#L37) uses `target_customer_id` or a vault claim (`vault_id`, or `billing_agreement_id` for a `B-` prefix). The edit session uses `commit: false`, omits the vault ID from the popup order and keeps the approved order ID for Submit Order. Direct submission with a vault ID skips recapture if creation already returned `COMPLETED`. No new returning-buyer, Braintree or Venmo flow was added.
+
+> [!info] Evolving - PayPal Credit and redirect coverage
+> The [previous save guide](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/05b-save-payment-session.md#L68) listed `createPayPalCreditSavePaymentSession()`. [Step 5](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/05-create-the-payment-session.md#L12) and [5b](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/05b-save-payment-session.md#L7) now list only PayPal for saving. Credit remains in one-time checkout, and [Step 3](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/03-find-eligible-methods.md#L45) still describes Credit's `canBeVaulted` field. This omission neither revokes the [[source-github-paypal-js|React 10.6.2 routing fix]] nor confirms availability. Likewise, [Step 6](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/06-connect-sessions-to-buttons.md#L49) drops the [redirect and autoRedirect row](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/files/docs/paypal-payments/06-connect-sessions-to-buttons.md#L55), but Steps 5a and 5b still exempt redirect from `onApprove`. Neither omission proves runtime removal.
+
+### Initialization and go-live
+
+- [Step 1](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/01-load-the-sdk-script.md) adds the npm loader `loadCoreSdkScript({ environment, dataNamespace })` and points React users to `PayPalProvider`. With an async script tag, define the global callback before the tag runs. [Reuse the SDK instance](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/02-create-the-sdk-instance.md#L23) and one session per eligible button. The [CSS example](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/04-render-eligible-buttons.md#L151) avoids overriding hidden buttons.
+- Start directly on click. For [presentation fallback](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/06-connect-sessions-to-buttons.md#L68), reuse one promise across `payment-handler`, `popup`, then `modal`, retrying only recoverable errors. Do not also supply a creation callback. Destroy a one-time session before replacing it.
+- Switch both SDK and server environments to live, use the live app's client ID for this checkout or a fresh live client token for this save flow, keep secrets server-side, use HTTPS, and remove debug and sandbox buyer-country overrides. Check cancellation, retry and the no-eligible-method case.
+
+[Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/manifest.json) | [Comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/comparison.md) | [Comparison manifest](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/diff.patch)
 
 ## Change from `b724ff9` to `a8cdccf`
 
@@ -429,7 +461,10 @@ Both examples still pass the field as `billingAddress.addressLine2` in session d
 
 ## Raw Sources
 
-- [Current `8c60d0d` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json) - Nequi and PSE sample validation delta.
+- [Current `54e132e` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/manifest.json) - prerequisites, checkout and vaulting guidance, and go-live checklist.
+- [Prior `a8cdccf` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json) - callback migration and original twelve guides.
+- [Prior `b724ff9` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json) - dependency refresh.
+- [Prior `8c60d0d` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json) - Nequi and PSE sample validation delta.
 - [Prior `c4333b4` snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/manifest.json) - Fastlane 3DS and 24 new local-method source/HTML pairs; all earlier snapshots retained.
 - [PSE fields](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/localPaymentMethods/psePayments/html/src/app.js), [NuPay fields](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/localPaymentMethods/nupayPayments/html/src/app.js), [VietQR cart](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-03-c4333b4/files/client/components/localPaymentMethods/vietqrPayments/html/src/app.js) - concrete method-specific data and cart contracts.
 

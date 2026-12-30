@@ -1,0 +1,663 @@
+diff --git a/docs/paypal-payments/00-before-you-begin.md b/docs/paypal-payments/00-before-you-begin.md
+new file mode 100644
+index 0000000..7c0841b
+--- /dev/null
++++ b/docs/paypal-payments/00-before-you-begin.md
+@@ -0,0 +1,57 @@
++# Before you begin
++
++This guide covers the browser side of the integration. The browser never creates or captures payments on its own, so you also need a server that talks to the PayPal REST APIs. Set up both before Step 1.
++
++## What you need
++
++- A [PayPal developer account](https://developer.paypal.com) with **Sandbox** app credentials (**Client ID** and **Secret** under [Apps & Credentials](https://developer.paypal.com/dashboard/applications/sandbox)) and a sandbox Personal buyer account (under Testing Tools → [Sandbox Accounts](https://developer.paypal.com/dashboard/accounts)).
++- A server that holds the **Secret** and exposes the endpoints for your flow, listed below. The sample server in [`server/node`](../../server/node/README.md) is a working reference.
++
++> **Important:** The **Secret** must stay on your server. The **Client ID** is public, like a user name, so it is safe to put in your page. A client token is also safe to send to the browser.
++
++## Which payment flow this guide teaches
++
++The one-time payment path teaches the **Pay Now** flow: the order is created with `intent: "CAPTURE"` on your server, and the SDK session uses `commit: true` (the default). The buyer approves, and your server captures the payment right away.
++
++The Orders API supports other configurations, such as `intent: "AUTHORIZE"` to hold funds and capture later, or `commit: false` to add a review step on your site. This guide's examples don't walk through them. The `commit` option is explained in [Step 5](./05a-one-time-payment-session.md#the-commit-option). See the [Orders API](https://developer.paypal.com/docs/api/orders/v2/) reference.
++
++## The server endpoints the browser calls
++
++Which endpoints you need depends on the flow you're integrating. The samples in this repo call the routes below on the sample server. Your server can use any paths, as long as it returns the same data.
++
++- [**One-time payment**](#one-time-payment): the buyer pays for an order. This guide shows the `CAPTURE` ("Pay Now") flow.
++- [**Save payment**](#save-payment): the buyer saves (vaults) their payment method for future use, without a purchase.
++
++### One-time payment
++
++The one-time payment sample uses your client ID in the page, so it needs only two endpoints. See [Step 5: one-time payment](./05a-one-time-payment-session.md).
++
++| Purpose          | Request                                                              | What the SDK uses from the response                                                    |
++| ---------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
++| Create an order  | `POST /paypal-api/checkout/orders/create-order-for-one-time-payment` | The order id only. Your `createOrder` callback returns it to the SDK as `{ orderId }`. |
++| Capture an order | `POST /paypal-api/checkout/orders/:orderId/capture`                  | Nothing. See below for how `onApprove` learns whether the capture succeeded.           |
++
++- **Create an order:** decide the items and the amount **on the server**, call the Orders API with `intent: "CAPTURE"`, and return the order id. Never accept a price from the browser.
++- **Capture an order:** call the capture API with the `orderId` the browser sends back from `onApprove`. Capture on the server only. The SDK doesn't need any data back.
++
++The SDK only needs to know whether the capture worked, and your `onApprove` callback tells it by how the returned promise settles. If the capture request succeeds, let the promise resolve. If it fails, throw an error so the promise rejects.
++
++### Save payment
++
++The save payment sample authenticates with a client token instead of a client ID (see [Step 2](./02-create-the-sdk-instance.md)), so it needs three endpoints. See [Step 5: save payment](./05b-save-payment-session.md).
++
++| Purpose                         | Request                                                                  | What the SDK uses from the response                                                                       |
++| ------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
++| Get a client token              | `GET /paypal-api/auth/browser-safe-client-token`                         | The token, passed to `createInstance()` as `clientToken`. The sample returns it as `{ accessToken }`.     |
++| Create a vault setup token      | `POST /paypal-api/vault/create-setup-token-for-paypal-save-payment`      | The vault setup token id only. Your `createVaultSetupToken` callback returns it as `{ vaultSetupToken }`. |
++| Exchange it for a payment token | `POST /paypal-api/vault/payment-token/create` with `{ vaultSetupToken }` | Nothing. See below for how `onApprove` learns whether the exchange succeeded.                             |
++
++- **Get a client token:** generate a browser-safe client token on the server and return it.
++- **Create a vault setup token:** call the Vault API on the server and return the setup token id.
++- **Exchange it for a payment token:** call the Vault API with the approved `vaultSetupToken` the browser sends back from `onApprove`. Save the payment token against the customer in your database, and return only a status (for example `{ status: "SUCCESS" }`). Never send the payment token to the browser. The SDK doesn't need any data back.
++
++As with capture, `onApprove` tells the SDK whether the exchange worked by how its promise settles: resolve on success, throw on failure.
++
++## Next
++
++Start with [Step 1: Load the PayPal JS SDK script](./01-load-the-sdk-script.md).
+diff --git a/docs/paypal-payments/01-load-the-sdk-script.md b/docs/paypal-payments/01-load-the-sdk-script.md
+index b353964..cf5128a 100644
+--- a/docs/paypal-payments/01-load-the-sdk-script.md
++++ b/docs/paypal-payments/01-load-the-sdk-script.md
+@@ -2,11 +2,11 @@
+ 
+ Every integration starts by loading the v6 core script. It defines the global `window.paypal` object, which you use in the next steps to create the SDK instance.
+ 
+-Use `https://www.sandbox.paypal.com/web-sdk/v6/core` for sandbox and `https://www.paypal.com/web-sdk/v6/core` for production.
++Use `https://www.sandbox.paypal.com/web-sdk/v6/core` for sandbox and `https://www.paypal.com/web-sdk/v6/core` for production. See [Step 8: Go live](./08-go-live.md) for the full switch-over checklist.
+ 
+ ## Ways to load the script
+ 
+-There are two ways to load the script.
++There are three ways to load the script.
+ 
+ ### Option 1: Synchronous script tag (simplest)
+ 
+@@ -40,15 +40,48 @@ Add `async` to load the script without blocking page rendering. Because you can'
+ ></script>
+ ```
+ 
+-This is the approach the samples in this repo use.
++This is the approach the plain HTML samples in this repo use.
++
++> **Important:** With `onload="onPayPalWebSdkLoaded()"`, the callback must be a global function defined _before_ the PayPal `<script async>` tag executes. Don't add `defer`, `async`, or `type="module"` to the script that defines it — module scripts aren't added to `window`, and deferred scripts may run after a cached PayPal script has already fired `onload`. You can also add an `onerror` attribute to handle network or ad-blocker failures. If you use ES modules, a bundler, or TypeScript, use Option 3 instead.
++
++### Option 3: `@paypal/paypal-js` loader (ES modules, bundlers, and TypeScript)
++
++If your app uses npm, a bundler (such as Vite or webpack), ES modules, or TypeScript, install the official [`@paypal/paypal-js`](https://www.npmjs.com/package/@paypal/paypal-js) package. It provides `loadCoreSdkScript()`, which injects the `<script>` tag asynchronously, resolves to the SDK namespace object, and ships with TypeScript type definitions for the v6 SDK.
++
++```bash
++npm install @paypal/paypal-js
++```
++
++```js
++import { loadCoreSdkScript } from "@paypal/paypal-js";
++
++try {
++  const paypal = await loadCoreSdkScript({
++    environment: "sandbox", // change to "production" when going live
++  });
++
++  if (!paypal) {
++    throw new Error("PayPal Core SDK script failed to load");
++  }
++
++  // verify the core script successfully loaded by logging the sdk version
++  console.log(paypal.version); // for example, '6.74.0'
++} catch (error) {
++  console.error("Failed to load the PayPal JS SDK script", error);
++}
++```
++
++Because `loadCoreSdkScript()` returns a promise, you don't need a global `onload` callback and can handle script load failures with standard `try`/`catch`. Use the returned `paypal` object in place of `window.paypal` in Step 2 (for example, `await paypal.createInstance(...)`).
++
++See the [TypeScript one-time payment sample](../../client/components/paypalPayments/oneTimePayment/typescript/src/app.ts) for a complete example. If you're using React, [`@paypal/react-paypal-js`](https://www.npmjs.com/package/@paypal/react-paypal-js) wraps this loader in a `PayPalProvider` component (see the [React sample](../../client/prebuiltPages/react/README.md)).
+ 
+ ## Script load options
+ 
+-These optional settings work with either loading method above.
++These optional settings work with all three loading methods above.
+ 
+ ### `debug=true`
+ 
+-Add `debug=true` to the script URL's query string to turn on debug output from the SDK. Use it while developing and remove it before going to production.
++Add `debug=true` to the script URL's query string (or pass `debug: true` to `loadCoreSdkScript()`) to turn on debug output from the SDK. Use it while developing and remove it before going to production.
+ 
+ ```html
+ <script
+@@ -58,9 +91,16 @@ Add `debug=true` to the script URL's query string to turn on debug output from t
+ ></script>
+ ```
+ 
++```js
++const paypal = await loadCoreSdkScript({
++  environment: "sandbox",
++  debug: true,
++});
++```
++
+ ### `data-namespace`
+ 
+-By default the SDK is exposed as `window.paypal`. Set the `data-namespace` attribute to expose it as `window[namespace]` instead. This is useful when another script on the page already uses `window.paypal`, or when you need to load more than one copy of the SDK.
++By default the SDK is exposed as `window.paypal`. Set the `data-namespace` attribute (or pass `dataNamespace` to `loadCoreSdkScript()`) to expose it as `window[namespace]` instead. This is useful when another script on the page already uses `window.paypal`, or when you need to load more than one copy of the SDK.
+ 
+ ```html
+ <script
+@@ -72,18 +112,29 @@ By default the SDK is exposed as `window.paypal`. Set the `data-namespace` attri
+ ```
+ 
+ ```js
+-async function onPayPalWebSdkLoaded() {
++function onPayPalWebSdkLoaded() {
+   // window.paypal is NOT defined; use the namespace instead
+   console.log(window.paypalV6.version);
+ }
+ ```
+ 
++With `loadCoreSdkScript()`, pass `dataNamespace` and use the resolved object directly:
++
++```js
++const paypalV6 = await loadCoreSdkScript({
++  environment: "sandbox",
++  dataNamespace: "paypalV6",
++});
++console.log(paypalV6.version);
++```
++
+ ### Summary
+ 
+-| Option                  | Where                            | Effect                                                        |
+-| ----------------------- | -------------------------------- | ------------------------------------------------------------- |
+-| `debug=true`            | Query string on the script `src` | Enables SDK debug output                                      |
+-| `data-namespace="name"` | Attribute on the `<script>` tag  | SDK is available at `window[name]` instead of `window.paypal` |
++| Option (script tag)     | Option (`loadCoreSdkScript`) | Effect                                                        |
++| ----------------------- | ---------------------------- | ------------------------------------------------------------- |
++| Sandbox / live `src`    | `environment`                | `"sandbox"` or `"production"`                                 |
++| `debug=true`            | `debug: true`                | Enables SDK debug output                                      |
++| `data-namespace="name"` | `dataNamespace: "name"`      | SDK is available at `window[name]` instead of `window.paypal` |
+ 
+ ## Next
+ 
+diff --git a/docs/paypal-payments/02-create-the-sdk-instance.md b/docs/paypal-payments/02-create-the-sdk-instance.md
+index eeade1d..84415b8 100644
+--- a/docs/paypal-payments/02-create-the-sdk-instance.md
++++ b/docs/paypal-payments/02-create-the-sdk-instance.md
+@@ -20,6 +20,8 @@ async function onPayPalWebSdkLoaded() {
+ }
+ ```
+ 
++> **Important:** Call `createInstance()` once per page and reuse the returned SDK instance for eligibility checks and every payment session. Don't create a new instance on each click.
++
+ If you loaded the script with `data-namespace` ([Step 1](./01-load-the-sdk-script.md)), call `window[namespace].createInstance()` instead.
+ 
+ ## Options
+@@ -28,7 +30,7 @@ Authentication: pass **either** `clientId` **or** `clientToken` (not both). A `c
+ 
+ | Option             | Type     | Required                          | Description                                                                                                                                                   |
+ | ------------------ | -------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+-| `clientId`         | `string` | One of `clientId` / `clientToken` | Your browser-safe client ID                                                                                                                                   |
++| `clientId`         | `string` | One of `clientId` / `clientToken` | Your client ID. It's public, like a user name, so you can put it directly in your page                                                                        |
+ | `clientToken`      | `string` | One of `clientId` / `clientToken` | A client token, as an alternative to `clientId`                                                                                                               |
+ | `components`       | array    | Yes                               | The SDK components to load, such as `["paypal-payments"]`                                                                                                     |
+ | `pageType`         | `string` | No                                | The type of page the SDK is on: `"cart"`, `"checkout"`, `"home"`, `"mini-cart"`, `"product-details"`, `"product-listing"`, `"search-results"`                 |
+@@ -53,9 +55,11 @@ These options are only used for partner integrations.
+ | `paypal-guest-payments`            | PayPal guest payments               |
+ | `paypal-messages`                  | PayPal messages                     |
+ | `paypal-subscriptions`             | PayPal subscriptions                |
+-| `venmo-payments`                   | Venmo                               |
+ | `paypal-legacy-billing-agreements` | PayPal legacy billing agreements    |
++| `venmo-payments`                   | Venmo                               |
+ | `card-fields`                      | Card fields                         |
++| `fastlane`                         | Fastlane accelerated guest checkout |
++| `bank-ach-payments`                | Bank ACH payments                   |
+ | `applepay-payments`                | Apple Pay                           |
+ | `googlepay-payments`               | Google Pay                          |
+ 
+diff --git a/docs/paypal-payments/03-find-eligible-methods.md b/docs/paypal-payments/03-find-eligible-methods.md
+index b43850d..b9237c1 100644
+--- a/docs/paypal-payments/03-find-eligible-methods.md
++++ b/docs/paypal-payments/03-find-eligible-methods.md
+@@ -78,7 +78,7 @@ const paymentMethods = await sdkInstance.hydrateEligibleMethods(
+ );
+ ```
+ 
+-See `client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods` for a full example.
++See [`client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods`](../../client/components/paypalPayments/oneTimePayment/html/src/advanced/hydrateEligibleMethods) for a full example.
+ 
+ ## Next
+ 
+diff --git a/docs/paypal-payments/04-render-eligible-buttons.md b/docs/paypal-payments/04-render-eligible-buttons.md
+index 9d267e2..71db44c 100644
+--- a/docs/paypal-payments/04-render-eligible-buttons.md
++++ b/docs/paypal-payments/04-render-eligible-buttons.md
+@@ -121,7 +121,7 @@ This button takes `countryCode`. Set it from `paymentMethods.getDetails("credit"
+ 
+ ## Styling with CSS
+ 
+-`<paypal-button>` can be styled with regular CSS and CSS variables.
++All three button elements (`<paypal-button>`, `<paypal-pay-later-button>`, and `<paypal-credit-button>`) can be styled with regular CSS and the CSS variables below.
+ 
+ ### Border radius
+ 
+@@ -148,9 +148,10 @@ paypal-button {
+ Size the button with ordinary CSS. The elements work with `display: inline-block` or `display: block`.
+ 
+ ```css
+-paypal-button {
++paypal-button:not([hidden]) {
+   display: block;
+-  width: 500px;
++  width: 100%;
++  max-width: 500px;
+   margin-bottom: 12px;
+ }
+ ```
+diff --git a/docs/paypal-payments/05-create-the-payment-session.md b/docs/paypal-payments/05-create-the-payment-session.md
+index 2e07649..be10cbe 100644
+--- a/docs/paypal-payments/05-create-the-payment-session.md
++++ b/docs/paypal-payments/05-create-the-payment-session.md
+@@ -11,7 +11,6 @@ A payment session connects a button to the checkout flow. Which session you crea
+ | One-time payment | PayPal Pay Later | `createPayLaterOneTimePaymentSession(options)`     |
+ | One-time payment | PayPal Credit    | `createPayPalCreditOneTimePaymentSession(options)` |
+ | Save payment     | PayPal           | `createPayPalSavePaymentSession(options)`          |
+-| Save payment     | PayPal Credit    | `createPayPalCreditSavePaymentSession(options)`    |
+ 
+ ## Next
+ 
+diff --git a/docs/paypal-payments/05a-one-time-payment-session.md b/docs/paypal-payments/05a-one-time-payment-session.md
+index 73a3cd8..166877f 100644
+--- a/docs/paypal-payments/05a-one-time-payment-session.md
++++ b/docs/paypal-payments/05a-one-time-payment-session.md
+@@ -2,6 +2,8 @@
+ 
+ A payment session connects a button to the checkout flow. For a one-time payment, the buyer pays for an order. Create the session from the SDK instance ([Step 2](./02-create-the-sdk-instance.md)), passing the callbacks that handle the outcome.
+ 
++> **Note:** This page teaches a one-time payment with `intent: "CAPTURE"`, with the default `commit: true`, where your server captures the order in `onApprove` (the **Pay Now** flow).
++
+ | Payment method   | Method on `sdkInstance`                            |
+ | ---------------- | -------------------------------------------------- |
+ | PayPal           | `createPayPalOneTimePaymentSession(options)`       |
+@@ -19,9 +21,10 @@ const paymentSessionOptions = {
+     const { id } = await createOrderRequest(); // your server creates the order
+     return { orderId: id };
+   },
+-  async onApprove({ orderId, fundingSource }) {
+-    // the buyer approved the payment; capture the order on your server
+-    const orderData = await captureOrderRequest({ orderId, fundingSource });
++  async onApprove({ orderId }) {
++    // commit: true (default): the buyer approved the final amount, so capture on your server.
++    // With commit: false, store the orderId and capture after the buyer confirms on your review page.
++    const orderData = await captureOrderRequest({ orderId });
+     console.log("Capture result", orderData);
+   },
+   onCancel(data) {
+@@ -37,7 +40,7 @@ const paymentSessionOptions = {
+ | Option                          | Required | Description                                                                 |
+ | ------------------------------- | -------- | --------------------------------------------------------------------------- |
+ | `createOrder(data)`             | Yes\*    | Async callback that creates the order when the buyer clicks the button      |
+-| `onApprove(data)`               | Yes\*    | Async callback called when the buyer approves the payment                   |
++| `onApprove(data)`               | Yes\*    | Async callback called when the buyer approves the payment (see below)       |
+ | `onCancel(data)`                | No       | Called when the buyer cancels                                               |
+ | `onError(error)`                | No       | Called when an error occurs                                                 |
+ | `onShippingAddressChange(data)` | No       | Called when the buyer selects or changes their shipping address (see below) |
+@@ -48,13 +51,32 @@ const paymentSessionOptions = {
+ 
+ \* `onApprove`: required for every presentation mode except `redirect`.
+ 
++## Callback data
++
++Each callback receives an object. The fields below are the ones the samples use.
++
++| Callback            | Receives                              | Fields                                                                                                                                   |
++| ------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
++| `createOrder(data)` | `{ fundingSource }`                   | `fundingSource`: the payment method the buyer clicked, for example `"paypal"`, `"paylater"` or `"credit"`                                |
++| `onApprove(data)`   | `{ orderId, payerId, fundingSource }` | `orderId`: the approved order to capture. `payerId` (optional): the buyer who approved it. `fundingSource`: the payment method they used |
++| `onCancel(data)`    | `{ orderId }`                         | `orderId`: the order the buyer closed without approving. It can be missing                                                               |
++| `onError(error)`    | `Error`                               | `error.message`: a description of what went wrong                                                                                        |
++
++`createOrder` must return `{ orderId }`. The other callbacks don't return any data.
++
++`onApprove` is async, and the SDK uses the promise it returns to know whether your work in it succeeded. With `commit: true`, that work is capturing the order: let the promise resolve when your server captured it, and throw an error if the capture fails so the promise rejects (see [Before you begin](./00-before-you-begin.md#one-time-payment)).
++
++> **Important:** A successful (2xx) capture response doesn't always mean the payment is complete—for example, a capture can come back `PENDING`. Check the capture status on your server (calling the Capture Order API with `Prefer: return=representation` so the capture details are included), mark the order as paid only when the capture status is `COMPLETED`, and keep a `PENDING` order open until PayPal confirms the outcome, for example with the `PAYMENT.CAPTURE.COMPLETED` or `PAYMENT.CAPTURE.DENIED` [webhook](https://developer.paypal.com/api/rest/webhooks/).
++
+ ## The `createOrder` callback
+ 
+ `createOrder` is how you create the order. The SDK calls it when you call `start()` on the session ([Step 6](./06-connect-sessions-to-buttons.md)), which is when the buyer clicks the button. Your callback asks your server to create the order, and returns a promise that resolves to `{ orderId }`.
+ 
++> **Important:** Your server must decide the items and the amount. Don't send a price from the browser to your create-order endpoint, because a buyer can change it. Always capture the order on your server, never in the browser. See [Before you begin](./00-before-you-begin.md).
++
+ ## The `commit` option
+ 
+-`commit` defaults to `true`. Set it to `true` if the buyer completes the transaction on the PayPal review page, or to `false` if the amount captured can change after the buyer returns to your site.
++`commit` defaults to `true`. Set it to `true` if the buyer completes the transaction on the PayPal review page, or to `false` if the amount captured can change after the buyer returns to your site. It is separate from the order's `intent`: `commit` controls the buyer's checkout experience, while `intent` controls whether your server captures or authorizes.
+ 
+ - `commit: true`: the PayPal Checkout flow shows a **Pay Now** button. The final amount doesn't change after the buyer returns from PayPal, so `onApprove` is where you capture the order.
+ - `commit: false`: the PayPal Checkout flow shows a **Continue** button. The final amount might change after the buyer returns, due to shipping, taxes, or other fees. Store the `orderId` from `onApprove`, show the buyer the final amount on your own review page, and capture the order when they confirm.
+@@ -126,6 +148,8 @@ const paymentSessionOptions = {
+ 
+ ## Create a session for each eligible method
+ 
++> **Important:** Create each session once, when you set up its button, and call `start()` on every click ([Step 6](./06-connect-sessions-to-buttons.md)). Don't create a new session inside the click handler. If you do replace a session, call its `destroy()` method first.
++
+ Find eligibility for a one-time payment ([Step 3](./03-find-eligible-methods.md)), then create the session inside the same checks as Step 4:
+ 
+ ```js
+diff --git a/docs/paypal-payments/05b-save-payment-session.md b/docs/paypal-payments/05b-save-payment-session.md
+index 81893f4..7cf1be1 100644
+--- a/docs/paypal-payments/05b-save-payment-session.md
++++ b/docs/paypal-payments/05b-save-payment-session.md
+@@ -2,10 +2,9 @@
+ 
+ A payment session connects a button to the checkout flow. For a save payment, the buyer saves (vaults) their payment method for future use, without a purchase. Create the session from the SDK instance ([Step 2](./02-create-the-sdk-instance.md)), passing the callbacks that handle the outcome.
+ 
+-| Payment method | Method on `sdkInstance`                         |
+-| -------------- | ----------------------------------------------- |
+-| PayPal         | `createPayPalSavePaymentSession(options)`       |
+-| PayPal Credit  | `createPayPalCreditSavePaymentSession(options)` |
++| Payment method | Method on `sdkInstance`                   |
++| -------------- | ----------------------------------------- |
++| PayPal         | `createPayPalSavePaymentSession(options)` |
+ 
+ ## Differences from a one-time payment
+ 
+@@ -22,11 +21,10 @@ const paymentSessionOptions = {
+     const { id } = await createVaultSetupTokenRequest();
+     return { vaultSetupToken: id };
+   },
+-  async onApprove({ vaultSetupToken, fundingSource }) {
+-    const paymentTokenResponse = await createPaymentTokenRequest({
+-      vaultSetupToken,
+-      fundingSource,
+-    });
++  async onApprove({ vaultSetupToken }) {
++    // your server saves the payment token and returns only a status
++    const { status } = await createPaymentTokenRequest({ vaultSetupToken });
++    console.log("Save payment status", status);
+   },
+   onCancel(data) {
+     console.log("onCancel", data);
+@@ -37,21 +35,40 @@ const paymentSessionOptions = {
+ };
+ ```
+ 
+-| Option                    | Required | Description                                                                         |
+-| ------------------------- | -------- | ----------------------------------------------------------------------------------- |
+-| `createVaultSetupToken()` | Yes\*    | Async callback that creates the vault setup token and returns `{ vaultSetupToken }` |
+-| `onApprove(data)`         | Yes\*    | Called when the buyer approves saving the payment method                            |
+-| `onCancel(data)`          | No       | Called when the buyer cancels                                                       |
+-| `onError(error)`          | No       | Called when an error occurs                                                         |
+-
+-The SDK calls `createVaultSetupToken` from `start()` ([Step 6](./06-connect-sessions-to-buttons.md)), which is when the buyer clicks the button, to create the token.
++| Option                        | Required | Description                                                                         |
++| ----------------------------- | -------- | ----------------------------------------------------------------------------------- |
++| `createVaultSetupToken(data)` | Yes\*    | Async callback that creates the vault setup token and returns `{ vaultSetupToken }` |
++| `onApprove(data)`             | Yes\*    | Called when the buyer approves saving the payment method                            |
++| `onCancel(data)`              | No       | Called when the buyer cancels                                                       |
++| `onError(error)`              | No       | Called when an error occurs                                                         |
+ 
+ \* `createVaultSetupToken`: a `vaultSetupToken` is required, but you can provide it in other ways than the `createVaultSetupToken` callback. See [Advanced](#advanced-other-ways-to-create-a-vault-setup-token).
+ 
+ \* `onApprove`: required for every presentation mode except `redirect`.
+ 
++The SDK calls `createVaultSetupToken` from `start()` ([Step 6](./06-connect-sessions-to-buttons.md)), which is when the buyer clicks the button, to create the token.
++
++## Callback data
++
++Each callback receives an object. The fields below are the ones the samples use.
++
++| Callback                      | Receives                             | Fields                                                                                                               |
++| ----------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
++| `createVaultSetupToken(data)` | `{ fundingSource }`                  | `fundingSource`: the payment method the buyer clicked, for example `"paypal"`                                        |
++| `onApprove(data)`             | `{ vaultSetupToken, fundingSource }` | `vaultSetupToken`: the approved token to exchange on your server. `fundingSource`: the payment method the buyer used |
++| `onCancel(data)`              | `{ vaultSetupToken }`                | `vaultSetupToken`: the token the buyer closed without approving. It can be missing                                   |
++| `onError(error)`              | `Error`                              | `error.message`: a description of what went wrong                                                                    |
++
++`createVaultSetupToken` must return `{ vaultSetupToken }`.
++
++`onApprove` is async, and the SDK uses the promise it returns to know whether saving the payment method worked. Let the promise resolve when your server exchanged the token and saved it successfully. If the exchange fails, throw an error so the promise rejects.
++
++> **Important:** Exchange the approved `vaultSetupToken` for a payment token on your server, save it against the customer in your database, and return only a status to the browser. Never send the payment token to the browser. See [Before you begin](./00-before-you-begin.md).
++
+ ## Create the session
+ 
++> **Important:** Create each session once, when you set up its button, and call `start()` on every click ([Step 6](./06-connect-sessions-to-buttons.md)). Don't create a new session inside the click handler.
++
+ ```js
+ const paymentMethods = await sdkInstance.findEligibleMethods({
+   currencyCode: "USD",
+@@ -65,8 +82,6 @@ if (paymentMethods.isEligible("paypal")) {
+ }
+ ```
+ 
+-`createPayPalCreditSavePaymentSession()` takes the same options.
+-
+ ## Advanced: other ways to create a vault setup token
+ 
+ `createVaultSetupToken` is the recommended way to create the vault setup token. These are the three ways, all of which end with a `vaultSetupToken` for the session. **Use exactly one of them, not several.**
+diff --git a/docs/paypal-payments/06-connect-sessions-to-buttons.md b/docs/paypal-payments/06-connect-sessions-to-buttons.md
+index a9e90fc..d88b137 100644
+--- a/docs/paypal-payments/06-connect-sessions-to-buttons.md
++++ b/docs/paypal-payments/06-connect-sessions-to-buttons.md
+@@ -25,7 +25,9 @@ await session.start(presentationModeOptions, paymentSessionPromise);
+ | `presentationModeOptions` | No       | How the checkout is presented to the buyer. Defaults to `{ presentationMode: "auto" }`. See [Presentation modes](#presentation-modes)                                                                                                                                    |
+ | `paymentSessionPromise`   | No       | Advanced. A promise that resolves to `{ orderId }` for a one-time payment or `{ vaultSetupToken }` for a save payment. Use it instead of the `createOrder` or `createVaultSetupToken` callback. See [Advanced: `paymentSessionPromise`](#advanced-paymentsessionpromise) |
+ 
+-Call `start()` directly from the click handler, with no `await` before it. Browsers only allow a popup to open shortly after a user action, such as a click. This is called transient activation. If you `await` something first, such as a request to your server, that window can expire before `start()` runs. The browser then treats the popup as unrequested and blocks it.
++> **Important:** Call `start()` directly from the click handler, with no `await` before it.
++
++Browsers only allow a popup to open shortly after a user action, such as a click. This is called transient activation. If you `await` something first, such as a request to your server, that window can expire before `start()` runs. The browser then treats the popup as unrequested and blocks it.
+ 
+ ## Pay Later, PayPal Credit, and save payment
+ 
+@@ -46,13 +48,12 @@ const paypalPaymentSession = sdkInstance.createPayPalOneTimePaymentSession(
+ 
+ ## Presentation modes
+ 
+-| `presentationMode`  | Description                                                                                       | Extra options                                               |
+-| ------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+-| `"auto"` (default)  | SDK chooses the presentation mode                                                                 | `fullPageOverlay: { enabled }`                              |
+-| `"popup"`           | Launch the traditional popup experience                                                           | `fullPageOverlay: { enabled }`                              |
+-| `"modal"`           | Create an iframe on the page that acts as a modal to checkout                                     | none                                                        |
+-| `"payment-handler"` | A better popup, built on new browser standards (the W3C Payment Handler and Payment Request APIs) | none                                                        |
+-| `"redirect"`        | Use the redirect URLs provided to the Orders API for a full page redirect                         | `fullPageOverlay: { enabled }`, `autoRedirect: { enabled }` |
++| `presentationMode`  | Description                                                                                       | Extra options                  |
++| ------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------ |
++| `"auto"` (default)  | SDK chooses the presentation mode                                                                 | `fullPageOverlay: { enabled }` |
++| `"popup"`           | Launch the traditional popup experience                                                           | `fullPageOverlay: { enabled }` |
++| `"modal"`           | Create an iframe on the page that acts as a modal to checkout                                     | none                           |
++| `"payment-handler"` | A better popup, built on new browser standards (the W3C Payment Handler and Payment Request APIs) | none                           |
+ 
+ ## Advanced: `paymentSessionPromise`
+ 
+@@ -64,20 +65,31 @@ Start the request **without `await`** and pass the promise to `start()`. Awaitin
+ 
+ ```js
+ document.querySelector("#paypal-button").addEventListener("click", async () => {
+-  try {
+-    // do not await: pass the promise to start()
+-    const createOrderPromise = createOrder(); // resolves to { orderId }
+-    await paypalPaymentSession.start(
+-      { presentationMode: "auto" },
+-      createOrderPromise,
+-    );
+-  } catch (error) {
+-    console.error(error);
++  // do not await: pass the promise to start()
++  // create it once, outside the loop, so only one order is created
++  const createOrderPromise = createOrder(); // resolves to { orderId }
++  const presentationModesToTry = ["payment-handler", "popup", "modal"];
++
++  for (const presentationMode of presentationModesToTry) {
++    try {
++      await paypalPaymentSession.start(
++        { presentationMode },
++        createOrderPromise,
++      );
++      break;
++    } catch (error) {
++      // try the next presentation mode if the error is recoverable
++      if (error.isRecoverable) {
++        continue;
++      }
++      console.error(error);
++      break;
++    }
+   }
+ });
+ ```
+ 
+-For a save payment, pass a promise that resolves to `{ vaultSetupToken }` instead.
++For a save payment, pass a promise that resolves to `{ vaultSetupToken }` instead. See [the Payment Handler sample](../../client/components/paypalPayments/oneTimePayment/html/src/advanced/paymentHandler/app.js) for a full example.
+ 
+ ## Other session methods
+ 
+diff --git a/docs/paypal-payments/07-put-it-all-together.md b/docs/paypal-payments/07-put-it-all-together.md
+index 2189970..2a8c6cb 100644
+--- a/docs/paypal-payments/07-put-it-all-together.md
++++ b/docs/paypal-payments/07-put-it-all-together.md
+@@ -4,3 +4,5 @@ This step combines Steps 1–6 into one working page. Choose the flow you're int
+ 
+ - [**One-time payment**](./07a-one-time-payment-complete-example.md): the buyer pays for an order.
+ - [**Save payment**](./07b-save-payment-complete-example.md): the buyer saves (vaults) their payment method for future use, without a purchase.
++
++When the page works in the sandbox, continue to [Step 8: Go live](./08-go-live.md).
+diff --git a/docs/paypal-payments/07a-one-time-payment-complete-example.md b/docs/paypal-payments/07a-one-time-payment-complete-example.md
+index f448003..5b75752 100644
+--- a/docs/paypal-payments/07a-one-time-payment-complete-example.md
++++ b/docs/paypal-payments/07a-one-time-payment-complete-example.md
+@@ -1,6 +1,6 @@
+ # Step 7: Put it all together (one-time payment)
+ 
+-This page combines Steps 1–6 for a one-time payment with PayPal, Pay Later and PayPal Credit.
++This page combines Steps 1–6 for a one-time payment with PayPal, Pay Later and PayPal Credit. It uses `intent: "CAPTURE"` with `commit: true` (the **Pay Now** flow), so the order is captured as soon as the buyer approves it. Other configurations, such as delayed capture, aren't shown here.
+ 
+ Replace `<YOUR_PAYPAL_CLIENT_ID>` with your client ID, and point the `fetch` helpers at your own server endpoints, which create and capture the order.
+ 
+@@ -162,7 +162,8 @@ async function createOrderRequest() {
+   return data;
+ }
+ 
+-// Your server captures the order
++// Your server captures the order. Your server must also check the capture
++// status before it marks the order as paid (see Step 8).
+ async function captureOrderRequest({ orderId }) {
+   const response = await fetch(
+     `/paypal-api/checkout/orders/${orderId}/capture`,
+@@ -178,4 +179,8 @@ async function captureOrderRequest({ orderId }) {
+ 
+ ## Full samples
+ 
+-For complete working versions with alerts and styling, see `client/components/paypalPayments/oneTimePayment/html/src/recommended`.
++For complete working versions with alerts and styling, see [`client/components/paypalPayments/oneTimePayment/html/src/recommended`](../../client/components/paypalPayments/oneTimePayment/html/src/recommended).
++
++## Next
++
++When the page works in the sandbox, review the production checklist in [Step 8: Go live](./08-go-live.md).
+diff --git a/docs/paypal-payments/07b-save-payment-complete-example.md b/docs/paypal-payments/07b-save-payment-complete-example.md
+index 24b2dd0..d4600c7 100644
+--- a/docs/paypal-payments/07b-save-payment-complete-example.md
++++ b/docs/paypal-payments/07b-save-payment-complete-example.md
+@@ -63,10 +63,9 @@ const paymentSessionOptions = {
+     return { vaultSetupToken: id };
+   },
+   async onApprove({ vaultSetupToken }) {
+-    const { paymentTokenId, customerId } = await createPaymentTokenRequest({
+-      vaultSetupToken,
+-    });
+-    console.log("Vaulted", { paymentTokenId, customerId });
++    // Your server stores the payment token and returns only a status
++    const { status } = await createPaymentTokenRequest({ vaultSetupToken });
++    console.log("Save payment status", status);
+   },
+   onCancel(data) {
+     console.log("onCancel", data);
+@@ -108,7 +107,9 @@ async function createVaultSetupTokenRequest() {
+   return response.json();
+ }
+ 
+-// Your server exchanges the vault setup token for a payment token
++// Your server exchanges the vault setup token for a payment token, saves it
++// against the signed-in customer in your database, and responds with a status
++// only, for example { status: "SUCCESS" }. The payment token never reaches the browser.
+ async function createPaymentTokenRequest({ vaultSetupToken }) {
+   const response = await fetch("/paypal-api/vault/payment-token/create", {
+     method: "POST",
+@@ -124,4 +125,8 @@ async function createPaymentTokenRequest({ vaultSetupToken }) {
+ 
+ ## Full samples
+ 
+-For a complete working version with alerts and styling, see `client/components/paypalPayments/savePayment/html/src`.
++For a complete working version with alerts and styling, see [`client/components/paypalPayments/savePayment/html/src`](../../client/components/paypalPayments/savePayment/html/src).
++
++## Next
++
++When the page works in the sandbox, review the production checklist in [Step 8: Go live](./08-go-live.md).
+diff --git a/docs/paypal-payments/08-go-live.md b/docs/paypal-payments/08-go-live.md
+new file mode 100644
+index 0000000..1b2b36b
+--- /dev/null
++++ b/docs/paypal-payments/08-go-live.md
+@@ -0,0 +1,32 @@
++# Step 8: Go live
++
++Everything in Steps 1–7 works in the sandbox. Before you take real payments, go through this checklist.
++
++## Switch from sandbox to production
++
++- [ ] **Script URL / environment:** change `https://www.sandbox.paypal.com/web-sdk/v6/core` to `https://www.paypal.com/web-sdk/v6/core` — or change `environment: "sandbox"` to `environment: "production"` if using `loadCoreSdkScript()` ([Step 1](./01-load-the-sdk-script.md)).
++- [ ] **Live app:** create a **Live** app in the PayPal developer dashboard. Its secret stays on your server only.
++- [ ] **Browser authentication** ([Step 2](./02-create-the-sdk-instance.md)), for the flow you integrated:
++  - **One-time payment:** use the Live app's client ID in your page.
++  - **Save payment:** your server mints a fresh client token using the Live app's credentials and the live API environment, and your page passes it to `createInstance()`. A sandbox client token won't work in production.
++- [ ] **Server environment:** point all of your server's PayPal API calls at the live environment, not the sandbox.
++- [ ] **Remove sandbox-only options:** delete `debug=true` from the script URL (or `debug: true` from `loadCoreSdkScript()`) and `testBuyerCountry` from `createInstance()`.
++
++## Protect the payment
++
++- [ ] **One-time payment: the server decides the amount.** Your create-order endpoint calculates the total from your own catalog or cart. It never trusts a price sent from the browser.
++- [ ] **One-time payment: the server captures the order.** The browser only passes the `orderId` to your capture endpoint ([Step 5](./05a-one-time-payment-session.md)).
++- [ ] **One-time payment: the server checks the capture status.** Mark an order as paid only when the capture status is `COMPLETED`. Keep `PENDING` orders open until you confirm the outcome, for example through webhooks.
++- [ ] **Save payment: the server saves the payment token.** Your server stores the payment token against the customer in your database and returns only a status to the browser. The payment token is never logged or sent to the page ([Step 5](./05b-save-payment-session.md)).
++- [ ] **No secrets in the page.** The app secret, access tokens for your server, and any other credentials stay on the server.
++- [ ] **Serve the page over HTTPS.**
++
++## Check the buyer experience
++
++- [ ] **Eligibility:** buttons only show for eligible payment methods, and the page works when none are eligible ([Step 3](./03-find-eligible-methods.md), [Step 4](./04-render-eligible-buttons.md)).
++- [ ] **Errors and cancellation:** `onError` and `onCancel` show the buyer a clear message, and a failed or canceled checkout can be retried ([Step 5](./05a-one-time-payment-session.md)).
++- [ ] **`start()` is called straight from the click handler,** with no `await` before it ([Step 6](./06-connect-sessions-to-buttons.md)).
++
++## Next
++
++Return to the [guide overview](./README.md).
+diff --git a/docs/paypal-payments/README.md b/docs/paypal-payments/README.md
+index 60bd7b8..7dce7c3 100644
+--- a/docs/paypal-payments/README.md
++++ b/docs/paypal-payments/README.md
+@@ -4,8 +4,12 @@ The goal of this step-by-step guide is to help you successfully integrate the `p
+ 
+ By the end, your page can offer eligible PayPal payment methods and complete either a one-time payment or a save payment (vault) flow.
+ 
++> **Note:** The one-time payment path in this guide teaches the most common pattern: an order created with `intent: "CAPTURE"` that is captured as soon as the buyer approves it, often called the **Pay Now** flow. The Orders API also supports `intent: "AUTHORIZE"`, which holds the funds so you can capture them later, for a different amount. This guide doesn't walk through that flow. See [Before you begin](./00-before-you-begin.md#which-payment-flow-this-guide-teaches).
++
+ ## Steps
+ 
++Start with [Before you begin](00-before-you-begin.md) to set up your PayPal app and the server endpoints this guide relies on.
++
+ 1. [Load the PayPal JS SDK script](01-load-the-sdk-script.md)
+ 2. [Create the SDK instance](02-create-the-sdk-instance.md)
+ 3. [Find eligible payment methods](03-find-eligible-methods.md)
+@@ -17,5 +21,6 @@ By the end, your page can offer eligible PayPal payment methods and complete eit
+ 7. [Put it all together](07-put-it-all-together.md)
+    - [One-time payment](07a-one-time-payment-complete-example.md)
+    - [Save payment](07b-save-payment-complete-example.md)
++8. [Go live](08-go-live.md)
+ 
+ Follow the steps in order; each one builds on the previous one.

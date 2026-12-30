@@ -6,6 +6,12 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-30] ingest | Direct PayPal v6 sample `54e132e`
+
+- Focused delta `github-461d3f52e4a4e97b6c5d` on `main`, [`a8cdccf` to `54e132e`](../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/comparison.json). Read all 14 current guides, the 12 prior versions, affected demo code and cumulative history. Verified both snapshot inventories, all 658 file hashes, the packet and patch. Reviewed relevant shared sections. No change to runnable code or dependencies.
+- Added setup and go-live guidance. Recorded the difference between capture status and HTTP success, server-side vault storage versus the local ID handoff, and the Credit save-session omission. No new returning-buyer flow or demonstrated SDK removal.
+- Updated [[source-github-v6-web-sdk-sample-integration]], [[changelog-github-v6-web-sdk-sample-integration]], [[paypal-checkout]], [[paypal-vault]], [[paypal]] and [[paypal-index]]. Preserved dated evidence and source count. No live payment test.
+
 ## [2026-12-30] ingest | paypal/paypal-sdk-logos `@paypal/sdk-logos@2.3.8`
 
 - Delta `github-04782f86d7f7d050ba5a` on `main` from `4c39c1e` to `49d83f9` (December 10). Reviewed the [comparison](../tracking/github/repos/paypal/paypal-sdk-logos/comparisons/default-branch/4c39c1e--49d83f9/comparison.json), all three changed files and cumulative source and changelog. Verified both 105-file snapshots by hash; 102 retained files were unchanged.

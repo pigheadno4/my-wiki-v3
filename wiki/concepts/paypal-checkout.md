@@ -91,7 +91,7 @@ These transports are version-specific. The iOS README lists PayPal SDK v5 as sup
 - **Script**: `https://www.paypal.com/web-sdk/v6/core` (prod) / `https://www.sandbox.paypal.com/web-sdk/v6/core` (sandbox)
 - **clientToken** (older setup-guide scope: vaulting + Fastlane): expires **15 minutes**; bound to domain; generate with `response_type=client_token` + `domains[]` params. Later Basic Apple Pay and ACH Wallet samples also use client tokens; the older list is not exhaustive.
 - **8 components in the older setup guide**: paypal-payments, venmo-payments, paypal-guest-payments, paypal-messages, card-fields, fastlane, googlepay-payments, applepay-payments. Later sample/package evidence adds other components.
-- **5 pageType values**: checkout, product-details, cart, mini-cart, home
+- **`pageType`**: the older five-value list (checkout, product-details, cart, mini-cart, home) is not exhaustive. Step 2 of the [[source-github-v6-web-sdk-sample-integration|v6 sample guide]] also lists `product-listing` and `search-results` at both `a8cdccf` and `54e132e`.
 - **Eligibility**: `findEligibleMethods({currencyCode})` → `.isEligible("paypal"|"paylater"|"credit")`, `.getDetails()` returns `productCode` (Pay Later) / `countryCode` (Credit)
 - **Session methods**: `createPayPalOneTimePaymentSession()`, `createPayLaterOneTimePaymentSession()`, `createPayPalCreditOneTimePaymentSession()`
 - **Web components**: `<paypal-button>`, `<paypal-pay-later-button>`, `<paypal-credit-button>`
@@ -166,6 +166,15 @@ This updates the September 27 direct-v6 frontend evidence gap at the sample-code
 ### Fastlane 3DS and expanded LPM samples at `c4333b4`
 
 The October 30, 2026 direct v6 sample commit, full additive ingested November 3, adds a Fastlane 3DS-before-order example and 24 local-payment-method HTML implementations. Fastlane uses eligibility-conditioned authentication and an enriched single-use token; ineligible cards continue without 3DS, and server-side verification remains a production responsibility. New local methods use eligibility, name/email validation, method-specific extra session data, automatic presentation and the auto-completion instruction, but their success labels do not check final payment status. Existing React, server and saved-payment implementations and package manifests are unchanged. This is sample-code evidence, not current enablement, hosted behavior or new `paypal-js`/React support. Details: [[paypal-fastlane]], [[paypal-apm]], [[source-github-v6-web-sdk-sample-integration]] and [[changelog-github-v6-web-sdk-sample-integration]].
+
+### Direct v6 checkout guide at `54e132e`
+
+The [[source-github-v6-web-sdk-sample-integration|direct v6 sample guide at 54e132e]] distinguishes an async script's global `onload` callback (define it before the script executes) from the module loader `loadCoreSdkScript()` (use its resolved namespace). For this checkout flow, reuse one SDK instance per page and one session per eligible button. Call `start()` directly on click; a network wait first can block the popup. This is sample guidance, not a package release.
+
+The December 30, 2026 [[source-github-v6-web-sdk-sample-integration|sample guide update]] separates the server's order `intent` from the session's `commit`. For the illustrated `CAPTURE` order, Pay Now (`commit: true`) captures on approval; Continue (`commit: false`) retains the order ID for final review and confirmation before capture. Continue does not switch the order to `AUTHORIZE`. The guide still shows one-time Credit checkout. See [[paypal-vault]] for the narrower save-payment example.
+
+> [!warning] Contradiction - capture confirmation in the guide and demo
+> Step 5a requests `Prefer: return=representation` and checks the capture status on the server. Only `COMPLETED` warrants marking the order paid; keep `PENDING` open for reconciliation. The unchanged Node capture route requests `return=minimal`, and the HTML example displays success on an HTTP success response without checking capture status. Buyer approval and the demo alert are not proof of payment. See [[source-github-v6-web-sdk-sample-integration]].
 
 ### Direct v6 sample callback migration at `a8cdccf`
 

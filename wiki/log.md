@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] ingest | Direct PayPal v6 sample `54e132e`
+
+The checkout and save-payment guides add prerequisites and a production checklist. The demo still leaves capture checks and token persistence to the merchant. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
+
 ## [2026-12-30] ingest | paypal/paypal-sdk-logos `@paypal/sdk-logos@2.3.8`
 
 The default bundle now requests CDN `2.3.7`, not the `2.3.8` path in source. Both supplements document the change in external PP monogram spacing. Inline artwork is unchanged. See [[source-github-paypal-sdk-logos]] and [[paypal-log]].

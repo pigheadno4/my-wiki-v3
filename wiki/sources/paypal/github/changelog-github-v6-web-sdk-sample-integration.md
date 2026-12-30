@@ -2,9 +2,10 @@
 title: "GitHub changelog: paypal-examples/v6-web-sdk-sample-integration"
 type: source
 date_ingested: 2026-08-04
-date_updated: 2026-12-19
+date_updated: 2026-12-30
 original_format: github-repo
 raw_files:
+  - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-19-a8cdccf/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-13-b724ff9/manifest.json"
   - "github/paypal/v6-web-sdk-sample-integration/snapshots/2026-11-30-8c60d0d/manifest.json"
@@ -20,6 +21,14 @@ tags: [paypal, web-sdk-v6, samples, changelog, github-repository]
 ## Overview
 
 Commit-qualified history for `paypal-examples/v6-web-sdk-sample-integration`. Durable integration guidance belongs in [[source-github-v6-web-sdk-sample-integration]].
+
+## `default-branch@54e132e` - Checkout and vaulting go-live guidance (2026-12-29 UTC)
+
+- **Transition:** `a8cdccf27843fb7202479be63dc4f153f24c2cfb` to `54e132ef8d48cb7124e953e2a216b150e5fb0b04` on `main` (committed 2026-12-28 22:55:41 -06:00). Collected and ingested December 30, 2026 as focused delta `github-461d3f52e4a4e97b6c5d`.
+- **Scope:** Added prerequisites and a go-live checklist; revised all twelve existing guides. Read all fourteen guides, twelve prior versions and affected demo code. Verified both snapshots (328 and 330 files), 316 unchanged files and the generated comparison. No runnable code, package or returning-buyer change. No browser or payment test.
+- **Impact:** Pay Now and Continue are distinct from API intent. Check actual capture status and reconcile pending captures. After setup-token approval, exchange and persist on the server and return status only. The unchanged demo does not enforce these production checks. Credit remains in one-time checkout but disappears from the save-session table; the redirect row also disappears despite callback exceptions. Neither is evidence of SDK removal.
+- **Migration:** No dependency upgrade. Review server-side capture checks, token storage, error propagation and live configuration before adapting the demo. See the checkout, save-payment, returning-buyer and initialization sections in [[source-github-v6-web-sdk-sample-integration]], [[paypal-checkout]] and [[paypal-vault]].
+- **Evidence:** [Snapshot](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/manifest.json) | [Comparison](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/comparison.md) | [Comparison manifest](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/comparison.json) | [Patch](../../../../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/diff.patch) | [Guide index](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/README.md) | [Go live](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/08-go-live.md).
 
 ## `default-branch@a8cdccf` - Callback Integration and Guide Series (2026-12-18 UTC)
 

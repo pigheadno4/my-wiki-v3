@@ -52,6 +52,16 @@ This is orchestration evidence, not a production token store: `savePaymentTokenT
 > [!warning] Contradiction - React save-card success is not durable vaulting
 > Review at `default-branch@bb23e7c` narrows the earlier repository-wide description: the React save-card example creates and submits a setup token, then displays success without calling `/paypal-api/vault/payment-token/create`. The HTML card example does make that request, but the shared server still has no implemented database persistence. The React gap already exists at `de90a89`; the new name field does not fix or introduce it. Source: [[source-github-v6-web-sdk-sample-integration]].
 
+### Direct v6 save-payment guidance at `54e132e`
+
+The December 30, 2026 [[source-github-v6-web-sdk-sample-integration|guide update]] keeps the `VAULT_WITHOUT_PAYMENT` callback flow below. The browser receives a client token and passes the approved setup token to the merchant server. Resolve `onApprove` only after the server has exchanged the setup token and stored the permanent token against the signed-in customer. Reject a failed save. This is distinct from editing an existing method or charging it.
+
+> [!warning] Contradiction - production storage versus the runnable demo
+> Step 8 says to return only status and never log or expose the payment token. The unchanged Node route still returns `paymentTokenId` and `customerId` for local testing; the HTML demo logs and displays them. Its database helper does nothing, so `SUCCESS` does not prove storage. Even the revised Step 7b logs the status without rejecting a failure conveyed in an HTTP 2xx body. See [[source-github-v6-web-sdk-sample-integration]].
+
+> [!info] Evolving - PayPal Credit save-payment coverage
+> Steps 5 and 5b now show only `createPayPalSavePaymentSession`, omitting the `createPayPalCreditSavePaymentSession` entry at `a8cdccf`. This documentation change does not undo the [[source-github-paypal-js|React 10.6.2 Credit routing fix]] or establish runtime removal or merchant eligibility. Step 3 still describes Credit's `canBeVaulted` field. One-time Credit checkout remains in [[paypal-checkout]].
+
 ### Direct v6 save-payment callback at `a8cdccf`
 
 The December 19 sample guide recommends a `createVaultSetupToken` callback in `createPayPalSavePaymentSession` (or its Credit counterpart), using client-token authentication and `findEligibleMethods({currencyCode: "USD", paymentFlow: "VAULT_WITHOUT_PAYMENT"})`. Call `start()` directly on click, return `{ vaultSetupToken }` from the callback, and exchange the approved setup token on the server for a permanent payment token. An eager setup token or a single reused promise passed to `start` remains an alternative; use only one provisioning mechanism. The demo returns/logs payment and customer IDs for local testing, whereas production keeps the permanent payment token server-side. The guides address PayPal/Credit, not a new Venmo save-payment example. See [[source-github-v6-web-sdk-sample-integration]].

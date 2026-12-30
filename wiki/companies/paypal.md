@@ -63,6 +63,8 @@ At `a318bcf` (September 29), the direct-PayPal sample adds saved-method preview/
 
 The subsequent `c4333b4` sample checkpoint (October 30; full additive ingest November 3, 2026) adds Fastlane 3DS before order creation and 24 local-method HTML implementations, growing that catalog from 46 to 70. Extra phone, tax, identification, address and BIC values are method-specific session data. Ineligible Fastlane cards continue without 3DS; server-side verification remains necessary for production adaptation. New LPM success labels do not inspect payment status, and popup/name-only README guidance remains incomplete. Existing React, server, saved-payment and dependency manifests are unchanged; no merchant enablement, hosted behavior or new loader/React feature is inferred. Earlier history: [[source-github-v6-web-sdk-sample-integration]], [[changelog-github-v6-web-sdk-sample-integration]].
 
+The [[source-github-v6-web-sdk-sample-integration|direct v6 sample at 54e132e]] (ingested December 30, 2026) adds setup and go-live guidance. The guide calls for server-side capture checks and a status-only response after storing a payment token. The unchanged demo still exposes test IDs and does not persist tokens. Credit remains in one-time checkout; its omission from the save guide is not evidence of SDK removal. The returning-buyer flow is unchanged.
+
 The September 15 releases, `@paypal/paypal-js@11.1.0` and `@paypal/react-paypal-js@10.5.0`, add required funding-source approval data, React wrappers for 50 v6 local methods, an optional v6 card name field, and a temporary Venmo sandbox-testing flag. Existing typed approval mocks may need updates. LPM eligibility and payment finalization remain explicit integration responsibilities; these package changes do not prove merchant enablement. See [[source-github-paypal-js]] for implementation and React examples, and [[changelog-github-paypal-js]] for preserved version history.
 
 The September 10 patches, core `11.0.1` and React `10.4.1`, refine environment validation, optional one-time approval callback types, async-finalization documentation, and scoped v6 ESM packaging. React's release-note claim that the callback is required conflicts with the inherited optional type; this is recorded in [[source-github-paypal-js]], not treated as permission to omit payment finalization.
@@ -194,8 +196,8 @@ The exact `paypal/postman-collections` baseline at `7f7240a` contains 204 reques
 4. SDK launches checkout pop-up with Order ID
 5. Buyer logs in, reviews order (default shipping address + shipping options from Orders API)
 6. Buyer approves → `onApprove` callback fires
-7. Merchant server: `POST /v2/checkout/orders/{orderID}/capture`
-8. Payment complete
+7. Merchant server: `POST /v2/checkout/orders/{orderID}/capture` (Pay Now; for Continue, wait for final buyer confirmation)
+8. Check the capture status. Mark paid only for `COMPLETED`; keep `PENDING` open for reconciliation. See [[paypal-checkout]] and the [[source-github-v6-web-sdk-sample-integration|v6 go-live guidance]].
 
 ## PayPal Vault (Payment Method Tokens)
 
@@ -308,8 +310,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[source-paypal-reports-analytics]] — Reports & Analytics overview: no-code (dashboard/scheduled/basic) vs pro-code (Transaction Search API/Reporting APIs/Webhooks); CSV/PDF/JSON output
 - [[source-paypal-disputes-api]] — Disputes API: 9 endpoints, INQUIRY→CHARGEBACK→PRE_ARBITRATION→ARBITRATION lifecycle, HATEOAS-driven actions, Accelerated Response, webhook pattern
 - [[source-paypal-disputes-overview]] — Disputes overview: internal (180-day window, 20-day amicable, 10-day PayPal adjudication) vs external (chargeback + ACH return); pre-chargeback alert 20-hour refund window; 6 buyer issue types; 2 flow diagrams
-- [[source-github-v6-web-sdk-sample-integration]] — cumulative v6 samples through `a8cdccf`: callback-based checkout and save-payment, twelve integration guides, v6 root imports, and earlier history
-- [[changelog-github-v6-web-sdk-sample-integration]] — commit-qualified history through `a8cdccf`, method-specific inputs and sample documentation/payment-state limits
+- [[source-github-v6-web-sdk-sample-integration]] — direct v6 samples through `54e132e`: callback checkout, vaulting, returning buyers and 14 guides including production checks
+- [[changelog-github-v6-web-sdk-sample-integration]] — commit history through `54e132e`: guidance changes, Credit save-session omission and demo limitations
 - [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — Braintree v6 sample through `cd61bc4`: React wrapper v11, approval-to-nonce flows and static saved-payment editing
 - [[changelog-github-v6-web-sdk-with-braintree-sdk-sample-integration]] — `f1c7123` to `06bc2de` to `cd61bc4`: baseline, returning buyers and import migration
 - [[source-github-paypal-sdk-server-side-integration]] — historical JS SDK 5.1.x client/server sample for Orders, partners, Hosted Fields, shipping, and Subscriptions
