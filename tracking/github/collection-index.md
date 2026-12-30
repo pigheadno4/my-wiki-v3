@@ -50,7 +50,7 @@ Generated: `2026-12-30`
 | paypal | `paypal/paypal-android` | tier1 | semver-tags / tagged-tree-v1 | weekly | 2026-12-28 | ingested | 2027-01-04 | `wait` |
 | paypal | `paypal/paypal-checkout-components` | tier1 | semver-tags / npm-tracked-source-v1 | weekly | 2026-12-27 | ingested | 2027-01-03 | `wait` |
 | paypal | `paypal/paypal-ios` | tier1 | semver-tags / tagged-tree-v1 | weekly | 2026-12-28 | ingested | 2027-01-04 | `wait` |
-| paypal | `paypal/paypal-js` | tier1 | monorepo-packages / npm-tracked-source-v1 | weekly | 2026-12-27 | ingested | 2027-01-03 | `wait` |
+| paypal | `paypal/paypal-js` | tier1 | monorepo-packages / npm-tracked-source-v1 | weekly | 2026-12-30 | ingested | 2027-01-06 | `wait` |
 | paypal | `paypal/paypal-messaging-components` | tier1 | semver-tags / tagged-tree-v1 | weekly | 2026-12-27 | ingested | 2027-01-03 | `wait` |
 | paypal | `paypal/paypal-rest-api-specifications` | tier1 | commit / commit-tree-v1 | monthly | 2026-12-28 | ingested | 2027-01-28 | `wait` |
 | paypal | `paypal/paypal-sdk-client` | tier1 | semver-tags / npm-tracked-source-v1 | weekly | 2026-12-27 | ingested | 2027-01-03 | `wait` |
