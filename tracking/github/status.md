@@ -176,6 +176,34 @@
   Release: [manifest](../../raw/github/stripe/stripe-cli/releases/stripe-cli/1.55.0/2026-10-30/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-cli/comparisons/stripe-cli/1.54.1--1.55.0/comparison.json)
 
+## `github-04782f86d7f7d050ba5a`
+
+- Repository: `paypal/paypal-sdk-logos`
+- SHA: `49d83f95dd764202b6a0488c9a08a7854602f807`
+- Collection date: `2026-12-30`
+- State: `ingested`
+- Recommended mode: `delta`
+- Evidence revision: `initial`
+- Approved mode: `delta`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/paypal-sdk-logos/snapshots/2026-12-30-49d83f9/manifest.json)
+- Packet: [review packet](repos/paypal/paypal-sdk-logos/ingest-packets/github-04782f86d7f7d050ba5a/packet.md)
+- Evidence attachment: [manifest](repos/paypal/paypal-sdk-logos/evidence-attachments/github-04782f86d7f7d050ba5a/attachment.json)
+- Review priority: `normal`
+- Required reading: `22` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@49d83f9` (recommended `delta`)
+  Ref: `main`
+  From SHA: `4c39c1ec50b15dde3af99b524fb24ec8aa9fa11b`
+  To SHA: `49d83f95dd764202b6a0488c9a08a7854602f807`
+  Comparison: [manifest](repos/paypal/paypal-sdk-logos/comparisons/default-branch/4c39c1e--49d83f9/comparison.json)
+
 ## `github-0556afcfe650aa6a444a`
 
 - Repository: `paypal/paypal-rest-api-specifications`

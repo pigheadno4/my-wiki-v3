@@ -6,6 +6,13 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-30] ingest | paypal/paypal-sdk-logos `@paypal/sdk-logos@2.3.8`
+
+- Delta `github-04782f86d7f7d050ba5a` on `main` from `4c39c1e` to `49d83f9` (December 10). Reviewed the [comparison](../tracking/github/repos/paypal/paypal-sdk-logos/comparisons/default-branch/4c39c1e--49d83f9/comparison.json), all three changed files and cumulative source and changelog. Verified both 105-file snapshots by hash; 102 retained files were unchanged.
+- Included the [2.3.7 supplement](../raw/github/paypal/paypal-sdk-logos/supplements/2026-12-30-4c39c1e-8803ace0/manifest.json) as prior evidence and the [2.3.8 supplement](../raw/github/paypal/paypal-sdk-logos/supplements/2026-12-30-49d83f9-eb37657d/manifest.json) as the [current attachment](../tracking/github/repos/paypal/paypal-sdk-logos/evidence-attachments/github-04782f86d7f7d050ba5a/attachment.json). Focused reading: checked generated inventories and both bundles mechanically, read both entry points and all eight monogram SVGs, and reviewed the affected renderer and relevant shared-page sections.
+- Source CDN `2.3.7` to `2.3.8` differs from the compiled default import's `2.3.6` to `2.3.7`. Only the CDN digit changed in the bundle. The four external PP variants have a tighter crop; inline rendering did not change. No live CDN or checkout test.
+- Updated [[source-github-paypal-sdk-logos]], [[changelog-github-paypal-sdk-logos]], [[paypal]] and [[paypal-index]]. Preserved prior history and source count. No payment concept, eligibility or cross-provider comparison changed.
+
 ## [2026-12-28] ingest | paypal/paypal-rest-api-specifications `default-branch@1d6f9b9`
 
 - Delta `github-0556afcfe650aa6a444a` from `90e8041` to `1d6f9b9` on `main`. Read both READMEs, the comparison and cumulative history. Verified both manifests and all retained files by hash. Only the README changed; all 13 OpenAPI specifications are unchanged.

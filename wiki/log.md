@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] ingest | paypal/paypal-sdk-logos `@paypal/sdk-logos@2.3.8`
+
+The default bundle now requests CDN `2.3.7`, not the `2.3.8` path in source. Both supplements document the change in external PP monogram spacing. Inline artwork is unchanged. See [[source-github-paypal-sdk-logos]] and [[paypal-log]].
+
 ## [2026-12-30] ingest | Metronome AI evaluation supplement at `59193aa`
 
 Added the historical PLG billing testing guide and scorecard to [[source-github-ai]]. The October revision `0519b4b` remains current in the wiki. See [[metronome-log]].
