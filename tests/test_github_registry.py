@@ -36,6 +36,7 @@ APPENDIX_A_INVENTORY = (
     ('paypal/paypal-rest-api-specifications', 'https://github.com/paypal/paypal-rest-api-specifications', 'api-specification', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal/ai-toolkit', 'https://github.com/paypal/AI-Toolkit', 'developer-tooling', 'tier2', 'commit', True, 'default-branch', 'monthly'),
     ('paypal/ruleshub', 'https://github.com/paypal/ruleshub', 'developer-tooling', 'tier2', 'commit', True, 'default-branch', 'monthly'),
+    ('paypal/developer-cli', 'https://github.com/paypal/developer-cli', 'cli', 'tier2', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/v6-web-sdk-sample-integration', 'https://github.com/paypal-examples/v6-web-sdk-sample-integration', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration', 'https://github.com/paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/paypal-android-sdk-demo-app', 'https://github.com/paypal-examples/paypal-android-sdk-demo-app', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
@@ -2657,6 +2658,23 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(
             {"README.md", "LICENSE", "package.json", "bin/cli.js", "bin/postinstall.js"}
             | {f"{pack}/rules.md" for pack in packs},
+            set(capsule.include_paths),
+        )
+        self.assertFalse(repo.ingest_required_paths)
+
+    def test_paypal_developer_cli_tracks_scaffold_pins_webhooks_and_event_templates(self):
+        repos = load_registry(ROOT / "tracking/github/repo-registry.toml")
+        repo, = select_repos(repos, company="paypal", repo_id="paypal/developer-cli")
+        capsule, = repo.capsules
+        self.assertEqual("commit-tree-v1", capsule.adapter)
+        self.assertEqual((), repo.version_tracks)
+        self.assertEqual(
+            {"assets/webhooks/client", "assets/webhooks/server", "event-templates"},
+            set(capsule.default_required_roots),
+        )
+        self.assertEqual(
+            {"README.md", "LICENSE", "package.json", "tsconfig.json",
+             "scaffold-sources-pin.json", "assets/init-features.json", "assets/webhooks/README.md"},
             set(capsule.include_paths),
         )
         self.assertFalse(repo.ingest_required_paths)

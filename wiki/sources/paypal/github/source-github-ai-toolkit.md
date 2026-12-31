@@ -70,6 +70,9 @@ The [webhook walkthrough](../../../../raw/github/paypal/ai-toolkit/snapshots/202
 > [!warning] Contradiction - webhook and token diagnostics
 > [Doctor](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/commands/doctor.md#L219) suggests HTTP 200 on a failed signature, while the [webhook reference](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/skills/paypal-best-practices/references/webhooks.md#L25) says 4xx. Neither makes an unverified notification trustworthy. The [sandbox walkthrough](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/skills/paypal-best-practices/references/webhook-sandbox.md#L43) assumes nine hours for token life; [authentication](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/skills/paypal-best-practices/references/authentication.md) says up to eight depending on scope. Use the returned `expires_in`, not a fixed lifetime.
 
+> [!warning] Contradiction - local verification in the Developer CLI
+> [Doctor's webhook checks](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/commands/doctor.md#L218) flag the absence of a verification API call. The [[source-github-developer-cli|Developer CLI listener at 2124108]] instead checks the signature locally using the original request body and a PayPal certificate. It returns 401 for verification failure and 200 for valid events, including redeliveries. A missing postback alone is not evidence that this listener skips verification.
+
 ## Related
 
 - Company: [[paypal]]

@@ -99,6 +99,8 @@ Operations history: [[paypal-log]]
 - [[changelog-github-ai-toolkit]] - default-branch baseline `89ac03f`, distinct from the plugin's version string (github-repo, 2026-12-31)
 - [[source-github-ruleshub]] - PayPal RulesHub: seven integration and migration packs, v6 checkout, saved payments and Fastlane discrepancies (github-repo, 2026-12-31)
 - [[changelog-github-ruleshub]] - independent default-branch baseline `f46b10a`, not a tagged release (github-repo, 2026-12-31)
+- [[source-github-developer-cli]] - PayPal Developer CLI: v6 feature selection, webhook verification, local inbox and 30 event templates (github-repo, 2026-12-31)
+- [[changelog-github-developer-cli]] - branch baseline `2124108`, separate sample and asset pins (github-repo, 2026-12-31)
 - [[source-github-paypal-messaging-components]] — released `1.101.0`; unreleased `0fc759a` APR disclosure and Spending Power, then `95a481d` German labels and calculator editing (github-repo, updated 2026-12-27)
 - [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints through `95a481d` (github-repo, updated 2026-12-27)
 - [[source-github-react-paypal-js-v8]] — GitHub react-paypal-js v8: ScriptProvider/reducer, Buttons lifecycle, CardFields provider+hooks (github-repo, 2026-04-13)
@@ -219,6 +221,7 @@ Operations history: [[paypal-log]]
 - [[paypal-checkout]] — PayPal Checkout: JS SDK + Orders API integration, package-qualified v6 environment and eligibility behavior
 - [[paypal-ai-toolkit]] - coding-agent plugin versus the Agent Toolkit libraries and Agent Ready
 - [[paypal-ruleshub]] - choosing an integration pack and checking it against SDK versions and direct samples
+- [[paypal-developer-cli]] - what the CLI scaffolds and how to test webhooks without the CLI
 - [[paypal-braintree-integration]] — Braintree PayPal v6: client-token provider, payment sessions, Pay Later and Messages, nonce-based server processing
 - [[paypal-expanded-checkout]] — PayPal Expanded Checkout (ACDC): hosted card fields, 3DS, liabilityShift, sandbox capability requirement
 - [[paypal-android-sdk]] — Android SDK: separate 3.2.0 Venmo client and return/capture limits, session-first PayPal flow and preserved earlier modules

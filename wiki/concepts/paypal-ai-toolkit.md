@@ -13,6 +13,7 @@ tags: [paypal, developer-tools, agent-skills, mcp, checkout, sandbox]
 | --- | --- |
 | Review checkout code, diagnose a decline or plan a migration | The plugin's best-practices and routing skills. Identify the gateway, Web SDK version and wrapper package first. |
 | Check the rule pack or snippet referenced by the router | [[paypal-ruleshub]] is a separate repository. Its Standard pack contains the dedicated Venmo walkthrough even though the router points to Expanded. |
+| Test a webhook listener outside the coding agent | [[paypal-developer-cli]] provides reusable Express assets. The listener verifies locally, so Doctor's check for a REST verification call does not apply to it. See [[source-github-developer-cli]]. |
 | Perform a supported sandbox API operation | The plugin's PayPal MCP connection. Its credentials are distinct from the merchant application's server credentials. |
 | Build a custom agent into an application | [[source-paypal-agent-toolkit]] covers the separate TypeScript and Python libraries. |
 | Accept purchases from shopping assistants | [[agentic-commerce]] covers Store Sync and Agent Ready. Installing a coding plugin does not enable those services. |

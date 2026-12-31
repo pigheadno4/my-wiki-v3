@@ -1,0 +1,129 @@
+# GitHub ingest packet
+
+- Repository: `paypal/developer-cli`
+- Work item: `github-daee4ad4367b57c6ab53`
+- Snapshot: `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/manifest.json`
+- Recommended mode: `full`
+- Review priority: `high`
+
+- Ref: `default-branch@2124108` (`main`)
+- Transition: `baseline` -> `21241082aabfa04be6ff3943d4252b8231649141`
+- Author date: `2026-12-18T09:59:06+05:30`
+- Commit date: `2026-12-18T09:59:06+05:30`
+
+## Required reading
+
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/LICENSE`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/README.md`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/init-features.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/README.md`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/client/webhook-assistant-views.js`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/client/webhook-assistant.css`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/client/webhook-assistant.js`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/constants.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/devWebhookVerification.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/environment.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/inboxEvents.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/paypalCerts.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/paypalSignature.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/types.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/verifyPayPalWebhook.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/webhookAssistant.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/webhookRouteHandler.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/assets/webhooks/server/webhookRouter.ts`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/BILLING.SUBSCRIPTION.ACTIVATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/BILLING.SUBSCRIPTION.CANCELLED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/BILLING.SUBSCRIPTION.CREATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/BILLING.SUBSCRIPTION.PAYMENT.FAILED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CHECKOUT.ORDER.APPROVED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CHECKOUT.ORDER.COMPLETED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CHECKOUT.ORDER.DECLINED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CHECKOUT.ORDER.SAVED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CHECKOUT.ORDER.VOIDED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/COMPLIANCE.PROCESS.AGENT-ACTION-INITIATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/COMPLIANCE.PROCESS.END-USER-ACTION-REQUIRED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CUSTOMER.DISPUTE.CREATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CUSTOMER.DISPUTE.RESOLVED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CUSTOMER.DISPUTE.UPDATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CUSTOMER.MERCHANT-BALANCE.CHANGED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CUSTOMER.PAYOUT.COMPLETED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/CUSTOMER.PAYOUT.FAILED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENT.AUTHORIZATION.CREATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENT.AUTHORIZATION.VOIDED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENT.CAPTURE.COMPLETED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENT.CAPTURE.DECLINED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENT.CAPTURE.REFUNDED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENT.PAYOUTS-ITEM.SUCCEEDED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENT.SALE.COMPLETED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENTS.CUSTOMER-PAYOUTS.COMPLETED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENTS.CUSTOMER-PAYOUTS.CREATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/PAYMENTS.PAYMENT.CREATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/REPORTING.REPORT.AVAILABLE.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/VAULT.PAYMENT-TOKEN.CREATED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/event-templates/VAULT.PAYMENT-TOKEN.DELETED.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/package.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/scaffold-sources-pin.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/files/tsconfig.json`
+- `raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/manifest.json`
+- `wiki/companies/paypal.md`
+- `wiki/log.md`
+- `wiki/paypal-index.md`
+- `wiki/paypal-log.md`
+
+## Selected changes
+
+- `added` `LICENSE`
+- `added` `README.md`
+- `added` `assets/init-features.json`
+- `added` `assets/webhooks/README.md`
+- `added` `assets/webhooks/client/webhook-assistant-views.js`
+- `added` `assets/webhooks/client/webhook-assistant.css`
+- `added` `assets/webhooks/client/webhook-assistant.js`
+- `added` `assets/webhooks/server/constants.ts`
+- `added` `assets/webhooks/server/devWebhookVerification.ts`
+- `added` `assets/webhooks/server/environment.ts`
+- `added` `assets/webhooks/server/inboxEvents.ts`
+- `added` `assets/webhooks/server/paypalCerts.ts`
+- `added` `assets/webhooks/server/paypalSignature.ts`
+- `added` `assets/webhooks/server/types.ts`
+- `added` `assets/webhooks/server/verifyPayPalWebhook.ts`
+- `added` `assets/webhooks/server/webhookAssistant.ts`
+- `added` `assets/webhooks/server/webhookRouteHandler.ts`
+- `added` `assets/webhooks/server/webhookRouter.ts`
+- `added` `event-templates/BILLING.SUBSCRIPTION.ACTIVATED.json`
+- `added` `event-templates/BILLING.SUBSCRIPTION.CANCELLED.json`
+- `added` `event-templates/BILLING.SUBSCRIPTION.CREATED.json`
+- `added` `event-templates/BILLING.SUBSCRIPTION.PAYMENT.FAILED.json`
+- `added` `event-templates/CHECKOUT.ORDER.APPROVED.json`
+- `added` `event-templates/CHECKOUT.ORDER.COMPLETED.json`
+- `added` `event-templates/CHECKOUT.ORDER.DECLINED.json`
+- `added` `event-templates/CHECKOUT.ORDER.SAVED.json`
+- `added` `event-templates/CHECKOUT.ORDER.VOIDED.json`
+- `added` `event-templates/COMPLIANCE.PROCESS.AGENT-ACTION-INITIATED.json`
+- `added` `event-templates/COMPLIANCE.PROCESS.END-USER-ACTION-REQUIRED.json`
+- `added` `event-templates/CUSTOMER.DISPUTE.CREATED.json`
+- `added` `event-templates/CUSTOMER.DISPUTE.RESOLVED.json`
+- `added` `event-templates/CUSTOMER.DISPUTE.UPDATED.json`
+- `added` `event-templates/CUSTOMER.MERCHANT-BALANCE.CHANGED.json`
+- `added` `event-templates/CUSTOMER.PAYOUT.COMPLETED.json`
+- `added` `event-templates/CUSTOMER.PAYOUT.FAILED.json`
+- `added` `event-templates/PAYMENT.AUTHORIZATION.CREATED.json`
+- `added` `event-templates/PAYMENT.AUTHORIZATION.VOIDED.json`
+- `added` `event-templates/PAYMENT.CAPTURE.COMPLETED.json`
+- `added` `event-templates/PAYMENT.CAPTURE.DECLINED.json`
+- `added` `event-templates/PAYMENT.CAPTURE.REFUNDED.json`
+- `added` `event-templates/PAYMENT.PAYOUTS-ITEM.SUCCEEDED.json`
+- `added` `event-templates/PAYMENT.SALE.COMPLETED.json`
+- `added` `event-templates/PAYMENTS.CUSTOMER-PAYOUTS.COMPLETED.json`
+- `added` `event-templates/PAYMENTS.CUSTOMER-PAYOUTS.CREATED.json`
+- `added` `event-templates/PAYMENTS.PAYMENT.CREATED.json`
+- `added` `event-templates/REPORTING.REPORT.AVAILABLE.json`
+- `added` `event-templates/VAULT.PAYMENT-TOKEN.CREATED.json`
+- `added` `event-templates/VAULT.PAYMENT-TOKEN.DELETED.json`
+- `added` `package.json`
+- `added` `scaffold-sources-pin.json`
+- `added` `tsconfig.json`
+
+## Excluded changes
+
+- None

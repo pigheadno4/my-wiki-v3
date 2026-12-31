@@ -6,6 +6,12 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-31] ingest | PayPal Developer CLI `default-branch@2124108`
+
+- Registered `paypal/developer-cli` as a Tier 2 monthly commit-tracked repository. The [main snapshot](../raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/manifest.json) is a baseline of public assets, not a CLI release. Classified the two scaffold configuration files for this source only and regenerated the packet without changing the snapshot.
+- Full ingest [github-daee4ad4367b57c6ab53](../tracking/github/repos/paypal/developer-cli/ingest-packets/github-daee4ad4367b57c6ab53/packet.md) with focused reading. Read all 51 retained files, including 30 event templates. Verified Git blobs, hashes and generated inventories mechanically and read relevant shared wiki sections. Checked the asset tree at `642756c` and the sample pin `92f7a09` against the wiki sample `54e132e`. No CLI, webhook or payment execution.
+- Added [[source-github-developer-cli]], [[changelog-github-developer-cli]] and [[paypal-developer-cli]]. Recorded the local verification discrepancy on [[source-github-ai-toolkit]]. Updated [[paypal-ai-toolkit]], [[ai-developer-tools]], [[paypal-vault]], [[paypal]] and [[paypal-index]].
+
 ## [2026-12-31] ingest | PayPal RulesHub `default-branch@f46b10a`
 
 - Registered `paypal/ruleshub` as Tier 2 monthly developer tooling. The [main snapshot](../raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/manifest.json) is a commit baseline, not a tagged `1.0.0` release.

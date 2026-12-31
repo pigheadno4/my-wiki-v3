@@ -8828,6 +8828,33 @@
   Release: [manifest](../../raw/github/paypal/paypal-checkout-components/releases/checkout-components/5.0.427/2026-09-01/manifest.json)
   Comparison: [manifest](repos/paypal/paypal-checkout-components/comparisons/checkout-components/5.0.426--5.0.427/comparison.json)
 
+## `github-daee4ad4367b57c6ab53`
+
+- Repository: `paypal/developer-cli`
+- SHA: `21241082aabfa04be6ff3943d4252b8231649141`
+- Collection date: `2026-12-31`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/developer-cli/snapshots/2026-12-31-2124108/manifest.json)
+- Packet: [review packet](repos/paypal/developer-cli/ingest-packets/github-daee4ad4367b57c6ab53/packet.md)
+- Review priority: `high`
+- Required reading: `56` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@2124108` (recommended `full`)
+  Ref: `main`
+  From SHA: `baseline`
+  To SHA: `21241082aabfa04be6ff3943d4252b8231649141`
+  Comparison: Not applicable
+
 ## `github-db4248b4aed236737059`
 
 - Repository: `stripe/stripe-cli`

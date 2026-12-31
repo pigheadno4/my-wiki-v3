@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] ingest | PayPal Developer CLI `2124108`
+
+Added the [[source-github-developer-cli|v6 scaffold and webhook assets]] and [[changelog-github-developer-cli|commit history]]. Distinguished mock events from payment confirmation and compared the listener with AI Toolkit Doctor. See [[paypal-log]].
+
 ## [2026-12-31] ingest | PayPal RulesHub `f46b10a`
 
 Added the [[source-github-ruleshub|seven rule packs]] and [[changelog-github-ruleshub|independent history]]. Compared checkout, saved-payment and Fastlane examples with the AI Toolkit, PayPal JS and the direct v6 sample. See [[paypal-log]].

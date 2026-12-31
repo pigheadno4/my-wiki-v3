@@ -1219,6 +1219,11 @@ def _classify_file(path: str, row: Mapping[str, Any]) -> str:
         return "repository-context"
     if path == ".skills-sync.json":
         return "repository-context"
+    if row.get("package") == "paypal-developer-cli" and path in (
+        "assets/init-features.json",
+        "scaffold-sources-pin.json",
+    ):
+        return "runtime-configuration"
     if filename in ("composer.json", "package.json"):
         return "package-manifest"
     if filename in (

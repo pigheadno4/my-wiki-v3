@@ -2,7 +2,7 @@
 title: "PayPal"
 type: company
 tags: [paypal, payment-gateway, checkout, venmo, javascript-sdk, orders-api, vault, recurring-payments, payouts, disputes, reporting, agentic-commerce]
-source_count: 181
+source_count: 182
 ---
 
 ## PayPal
@@ -182,6 +182,8 @@ PayPal-owned peer-to-peer payment network; surfaced as a payment button option i
 [[paypal-ai-toolkit|PayPal AI Toolkit]] provides coding-agent skills, diagnostic commands and a sandbox MCP connection. It is separate from the [[source-paypal-agent-toolkit|application-level Agent Toolkit]]. See [[source-github-ai-toolkit]] for the v5/v6 checkout checks and their limitations.
 
 [[paypal-ruleshub|RulesHub]] supplies seven checkout and migration rule packs referenced by the toolkit. Check [[source-github-ruleshub]] before using the v6 examples: the save-payment callback, returning-buyer token, Fastlane request and React availability guidance differ from the retained package or sample.
+
+[[paypal-developer-cli|PayPal Developer CLI]] documents a pinned v6 sample and sandbox tooling. At `2124108` the README says the CLI is not yet public, but developers can use the [[source-github-developer-cli|Express listener and local webhook inbox]] separately. Its event templates distinguish order approval, capture and payment-token creation.
 
 The TypeScript Server SDK `@paypal/paypal-server-sdk@2.5.0` adds subscription response lifecycle typing and merchant-managed billing metadata frequency. Its LIFETIME enum does not extend the separate subscription-plan interval type. Runtime dependency/build metadata changes and missing release notes are recorded with the exact source comparison. [[source-github-paypal-typescript-server-sdk]] [[changelog-github-paypal-typescript-server-sdk]]
 
@@ -387,6 +389,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[changelog-github-ai-toolkit]] - independent default-branch history from `89ac03f`
 - [[source-github-ruleshub]] - seven coding-agent rule packs, checkout migration, vaulting and integration discrepancies
 - [[changelog-github-ruleshub]] - independent RulesHub default-branch history from `f46b10a`
+- [[source-github-developer-cli]] - v6 feature selection, reusable webhook listener, development inbox and test events
+- [[changelog-github-developer-cli]] - Developer CLI asset and scaffold pin history from `2124108`
 - [[source-github-paypal-messaging-components]] — released `1.101.0` plus unreleased history through `95a481d`: APR disclosure, Spending Power, German labels and calculator editing
 - [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints
 - [[source-github-react-paypal-js-v8]] — GitHub react-paypal-js v8 source: ScriptProvider internals, reducer state machine, Buttons lifecycle, CardFields architecture

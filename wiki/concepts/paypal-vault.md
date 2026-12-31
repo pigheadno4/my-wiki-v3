@@ -43,6 +43,10 @@ At `cd61bc4`, the Braintree React sample uses that nonce for `paymentMethod.crea
 
 The `paypal/postman-collections` baseline at `7f7240a` preserves both sides of this distinction as runnable sequences. Save-for-later creates a setup token and payment token before using `vault_id`; save-during-purchase puts `attributes.vault.store_in_vault` on the initial Order and later reuses the vaulted method. The examples cover PayPal and card paths, including 3DS card variants, but do not prove merchant eligibility or replace current stored-credential requirements.
 
+### Developer CLI webhook examples at `2124108`
+
+The [[source-github-developer-cli|Developer CLI templates]] separate `CHECKOUT.ORDER.SAVED` (an order) from `VAULT.PAYMENT-TOKEN.CREATED` (a reusable credential). In the latter PayPal wallet example, `resource.id` is the payment token, `resource.customer.id` identifies the customer and `resource.metadata.order_id` links the purchase. The deletion example contains only the token ID and update time in its resource. Neither is a Venmo example. These are test payloads, not a guarantee that every event includes an order ID.
+
 ### v6 sample server boundary at `b5f2df2`
 
 The HTML sample implements PayPal and card save-without-purchase by creating a setup token, collecting browser approval, and upgrading it with `VaultController.createPaymentToken()`. The resulting long-lived token is passed to a placeholder database function and deliberately not returned to the browser. Purchase-with-vault examples separately set `storeInVault: ON_SUCCESS` for PayPal and Apple Pay orders.

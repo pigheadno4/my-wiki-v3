@@ -48,6 +48,7 @@ See [[source-stripe-agents-plugin]] for the November 7, 2026 Stripe documentatio
 
 ### PayPal
 
+- **Terminal tooling:** [[paypal-developer-cli]] documents project and global skill installation and updates. The [[source-github-developer-cli|public assets repository]] does not identify the installed skill revision or establish CLI availability.
 - **Rule packs:** [[paypal-ruleshub]] supplies migration mappings and snippets referenced by the coding-agent plugin. Track their commit separately: a link to a branch does not pin its contents.
 - **Coding-agent plugin:** [[paypal-ai-toolkit]] at `89ac03f` pairs integration and routing skills with sandbox MCP. Claude Code and Cursor expose commands, Codex uses natural language, and IBM Bob uses a separate Streamable HTTP configuration. This is distinct from embedding the Agent Toolkit in a merchant app. See [[source-github-ai-toolkit]].
 - **MCP server**: Remote MCP hosted by PayPal; also supports local MCP setup. Integrates with Claude Desktop, Cursor, etc.

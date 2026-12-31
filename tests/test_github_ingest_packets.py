@@ -1318,6 +1318,27 @@ class GitHubIngestPacketTests(unittest.TestCase):
         for path in unrelated_paths:
             self.assertEqual("unclassified", classified[path])
 
+    def test_developer_cli_scaffold_configuration_is_limited_to_reviewed_paths_and_source(self):
+        paths = ("assets/init-features.json", "scaffold-sources-pin.json")
+        files = (*paths, "assets/other.json", "nested/scaffold-sources-pin.json")
+        for source in ("paypal-developer-cli", "other-cli"):
+            with self.subTest(source=source):
+                snapshot = self.snapshot(self.current_sha, "", {
+                    path: ("{}\n", "source-capsule", "include-path", source) for path in files
+                })
+                packet = build_ref_ingest_packet(
+                    self.root, self.commit_config(), "github-" + ("5" * 20),
+                    self.relative(snapshot),
+                    RefPacketInput("default-branch", "main", "", self.current_sha, "", "", ()),
+                    "queued",
+                )
+                for row in packet.document["selected_changes"]:
+                    reviewed = source == "paypal-developer-cli" and row["path"] in paths
+                    self.assertEqual(
+                        "runtime-configuration" if reviewed else "unclassified",
+                        row["classification"], row["path"],
+                    )
+
     def test_root_skills_sync_provenance_is_context_without_allowing_other_json(self):
         config = RepoConfig(
             id="acme/widgets",
