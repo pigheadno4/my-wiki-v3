@@ -1369,8 +1369,12 @@ def _is_agent_tool_manifest(path: str, filename: str) -> bool:
     if path in (
         ".agents/plugins/marketplace.json",
         ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
         ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
         ".grok-plugin/marketplace.json",
+        "hooks/hooks.json",
         "providers/antigravity/plugin/mcp-config.json",
         "providers/claude/plugin/hooks/hooks.json",
     ):

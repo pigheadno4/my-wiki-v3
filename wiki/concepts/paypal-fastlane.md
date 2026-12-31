@@ -84,6 +84,19 @@ The server calculates the matching default cart independently; its implementatio
 | Cross-merchant | Yes | Yes (PayPal account) | No (merchant-specific) |
 | Password required | No | Yes | No (but requires initial consent) |
 
+## Which Fastlane integration is this?
+
+The [[source-github-ai-toolkit|AI Toolkit at 89ac03f]] illustrates three ways to initialize the same web product. Identify the integration by its bootstrap and server request, not by the shared `getPaymentToken()` method.
+
+| Integration | Browser setup | Where the server sends the payment token ID |
+| --- | --- | --- |
+| PayPal direct v5 | `data-sdk-client-token` on the SDK script, then `paypal.Fastlane({})` | Orders v2: `payment_source.card.single_use_token` |
+| PayPal direct v6 | `createInstance({ clientToken, components: ["fastlane"] })`, then `createFastlane()` | Same REST field, or `paymentSource.card.singleUseToken` in the [[source-github-v6-web-sdk-sample-integration|typed sample]] |
+| Braintree Web | Gateway client token, then client, data collector and Fastlane modules | Braintree `transaction.sale` as `paymentMethodNonce`, with device data. See the [[source-braintree-docs-guides-fastlane-client-side-node|browser]] and [[source-braintree-docs-guides-fastlane-server-side-node|server]] guides. |
+
+> [!warning] Contradiction - component names
+> The toolkit's routing table associates `FastlaneCardComponent` with v5 and `FastlanePaymentComponent` with v6. Its detailed guides show `FastlanePaymentComponent` for Quick Start on both versions and disagree on the v6 card-only component. Verify the desired UI against the target SDK before migrating. See [[source-github-ai-toolkit]].
+
 ## Braintree Adapter Error Boundary
 
 The independent `braintree-web@3.145.0` adapter still depends on `@paypal/fastlane-sdk-loader@1.2.1`. Its load/initialization catch now preserves existing Braintree errors; other errors become `FASTLANE_SDK_LOAD_ERROR` with the original error under `details.originalError`. This improves adapter diagnostics, not Fastlane eligibility or the delegated identity/payment flow. Braintree processing must not be inferred to use the direct PayPal Orders API pattern above. Source: [[source-github-braintree-web]].

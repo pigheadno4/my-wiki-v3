@@ -95,6 +95,8 @@ Operations history: [[paypal-log]]
 - [[changelog-github-paypal-sdk-release]] — assembly history through `5.0.588` and two unreleased updates through `811d1b3` (github-repo, updated 2026-12-27)
 - [[source-github-paypal-sdk-client]] — `@paypal/sdk-client@4.0.206`: v5/v6 namespace handling, returning-buyer token matrix and child-window loader (github-repo, 2026-12-27)
 - [[changelog-github-paypal-sdk-client]] — independent SDK Client baseline at `v4.0.206`, with exact tag and evidence (github-repo, 2026-12-27)
+- [[source-github-ai-toolkit]] - PayPal AI Toolkit: coding-agent skills, sandbox MCP, v5/v6 diagnostics, Venmo, Fastlane and webhooks (github-repo, 2026-12-31)
+- [[changelog-github-ai-toolkit]] - default-branch baseline `89ac03f`, distinct from the plugin's version string (github-repo, 2026-12-31)
 - [[source-github-paypal-messaging-components]] — released `1.101.0`; unreleased `0fc759a` APR disclosure and Spending Power, then `95a481d` German labels and calculator editing (github-repo, updated 2026-12-27)
 - [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints through `95a481d` (github-repo, updated 2026-12-27)
 - [[source-github-react-paypal-js-v8]] — GitHub react-paypal-js v8: ScriptProvider/reducer, Buttons lifecycle, CardFields provider+hooks (github-repo, 2026-04-13)
@@ -213,6 +215,7 @@ Operations history: [[paypal-log]]
 - [[paypal-ach]] — v6 ACH button versus Wallet flow, lazy order creation, consent/capture boundary, and sample limitations
 
 - [[paypal-checkout]] — PayPal Checkout: JS SDK + Orders API integration, package-qualified v6 environment and eligibility behavior
+- [[paypal-ai-toolkit]] - coding-agent plugin versus the Agent Toolkit libraries and Agent Ready
 - [[paypal-braintree-integration]] — Braintree PayPal v6: client-token provider, payment sessions, Pay Later and Messages, nonce-based server processing
 - [[paypal-expanded-checkout]] — PayPal Expanded Checkout (ACDC): hosted card fields, 3DS, liabilityShift, sandbox capability requirement
 - [[paypal-android-sdk]] — Android SDK: separate 3.2.0 Venmo client and return/capture limits, session-first PayPal flow and preserved earlier modules

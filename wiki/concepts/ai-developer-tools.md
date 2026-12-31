@@ -14,7 +14,7 @@ AI developer tools for payments are platforms, SDKs, protocols, and integrations
 | Category | Description | Examples |
 | --- | --- | --- |
 | MCP servers | Expose payment API as tools callable by AI agents | Stripe MCP, PayPal MCP |
-| Agent skills | Curated instructions for LLMs on best integration practices | Stripe agent skills, PayPal agent toolkit |
+| Agent skills | Curated instructions for LLMs on best integration practices | Stripe agent skills, [[paypal-ai-toolkit]] |
 | LLM SDK integrations | Libraries connecting payment actions to LLM frameworks | PayPal agent toolkit (LangChain, CrewAI, etc.) |
 | AI coding platform integrations | Pre-built payment support in vibe-coding platforms | Stripe on Base44/Replit/v0/Manus |
 | IDE AI assistants | Payment-aware AI embedded in developer IDEs | Stripe VS Code AI Assistant |
@@ -48,6 +48,7 @@ See [[source-stripe-agents-plugin]] for the November 7, 2026 Stripe documentatio
 
 ### PayPal
 
+- **Coding-agent plugin:** [[paypal-ai-toolkit]] at `89ac03f` pairs integration and routing skills with sandbox MCP. Claude Code and Cursor expose commands, Codex uses natural language, and IBM Bob uses a separate Streamable HTTP configuration. This is distinct from embedding the Agent Toolkit in a merchant app. See [[source-github-ai-toolkit]].
 - **MCP server**: Remote MCP hosted by PayPal; also supports local MCP setup. Integrates with Claude Desktop, Cursor, etc.
 - **Agent toolkit**: 6 framework integrations (LangChain, CrewAI, OpenAI Agents SDK, Agno, Vercel AI, Google ADK); 30 tools across 7 categories (orders, products, subscriptions, invoicing, shipment, disputes, payouts)
 - **LLM integration**: Anthropic + OpenAI SDKs; system prompt + tool schema injection pattern

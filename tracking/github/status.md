@@ -793,6 +793,33 @@
   Release: [manifest](../../raw/github/stripe/stripe-terminal-ios/releases/stripeterminal/6.0.0/2026-12-29/manifest.json)
   Comparison: Not applicable
 
+## `github-14aa5db61af2c1acbcf5`
+
+- Repository: `paypal/ai-toolkit`
+- SHA: `89ac03f4f7fe27a45163ebeae44a61899735cdd4`
+- Collection date: `2026-12-31`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/manifest.json)
+- Packet: [review packet](repos/paypal/ai-toolkit/ingest-packets/github-14aa5db61af2c1acbcf5/packet.md)
+- Review priority: `high`
+- Required reading: `43` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@89ac03f` (recommended `full`)
+  Ref: `main`
+  From SHA: `baseline`
+  To SHA: `89ac03f4f7fe27a45163ebeae44a61899735cdd4`
+  Comparison: Not applicable
+
 ## `github-16166784785e0ab99eae`
 
 - Repository: `braintree/braintree-web`

@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] ingest | PayPal AI Toolkit `89ac03f`
+
+Added the [[source-github-ai-toolkit|coding-agent plugin]] and its [[changelog-github-ai-toolkit|commit history]]. Distinguished sandbox tools from application libraries and flagged version-specific checkout checks. See [[paypal-log]].
+
 ## [2026-12-30] ingest | Direct PayPal v6 sample `54e132e`
 
 The checkout and save-payment guides add prerequisites and a production checklist. The demo still leaves capture checks and token persistence to the merchant. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].

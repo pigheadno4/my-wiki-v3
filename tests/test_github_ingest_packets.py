@@ -1255,8 +1255,12 @@ class GitHubIngestPacketTests(unittest.TestCase):
             "gemini-extension.json",
             ".agents/plugins/marketplace.json",
             ".claude-plugin/marketplace.json",
+            ".claude-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
             ".cursor-plugin/marketplace.json",
+            ".cursor-plugin/plugin.json",
             ".grok-plugin/marketplace.json",
+            "hooks/hooks.json",
             "providers/antigravity/plugin/mcp-config.json",
             "providers/claude/plugin/hooks/hooks.json",
             "providers/claude/plugin/.claude-plugin/plugin.json",
@@ -1277,6 +1281,8 @@ class GitHubIngestPacketTests(unittest.TestCase):
         unrelated_paths = (
             "custom.json",
             "data/.claude-plugin/marketplace.json",
+            "data/.codex-plugin/plugin.json",
+            ".unknown-plugin/plugin.json",
             "providers/other/plugin/mcp-config.json",
             "providers/other/plugin/hooks/hooks.json",
         )

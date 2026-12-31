@@ -184,6 +184,9 @@ The new guides preserve precreated IDs and the explicit second-argument promise 
 
 For a Braintree merchant, the v11 React package import can look identical while the server contract differs. The `cd61bc4` example passes amount and currency to the Braintree button and tokenizes approval for a Braintree sale, without a merchant `createOrder` callback. See [[paypal-braintree-integration#Direct PayPal vs Braintree v6 callbacks|the two callback patterns]] and [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]].
 
+> [!warning] Contradiction - applying the AI Toolkit's React check to v6
+> The `89ac03f` [[source-github-ai-toolkit|doctor checklist]] expects `PayPalScriptProvider` for both SDK versions. In [[source-github-paypal-js|React 11.0.0]], direct v6 uses `PayPalProvider` from the package root; `PayPalScriptProvider` is the v5 provider under `/sdk-v5`. The toolkit's warning against passing a function as argument two of `start()` does not rule out a `createOrder` callback in the session options.
+
 ### Direct v6 sample dependency update at `b724ff9`
 
 The direct sample declares core loader `^11.3.1` in its TypeScript one-time checkout and React wrapper `^10.6.2` in its prebuilt pages. This adopts the package versions documented in [[source-github-paypal-js]] without adding a new checkout, Credit save-payment, or returning-buyer example. See [[source-github-v6-web-sdk-sample-integration]].

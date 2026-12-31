@@ -159,6 +159,9 @@ Via `style` object on individual field: `input`, `.invalid`, `.focused` CSS sele
 | `paypal.isFundingEligible(fundingSource)` | Returns boolean for a specific funding source |
 | `paypal.rememberFunding(fundingSources)` | Persists funding source preferences across sessions |
 
+> [!warning] Contradiction - v5 funding helper versus the AI Toolkit
+> The [[source-github-ai-toolkit|toolkit at 89ac03f]] recommends checking `venmoButton.isEligible()` and says there is no standalone helper. This v5 reference documents `paypal.isFundingEligible(fundingSource)` with the `funding-eligibility` component, and [[source-github-paypal-js|the v5 types at 9ff5746]] mark it optional. Do not assume it exists on every load. The button-instance check above and v6's `findEligibleMethods()` are distinct paths.
+
 ---
 
 ## `onShippingAddressChange` vs `onShippingOptionsChange`

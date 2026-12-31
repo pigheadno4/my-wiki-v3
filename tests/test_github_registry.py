@@ -34,6 +34,7 @@ APPENDIX_A_INVENTORY = (
     ('paypal/paypal-messages-android', 'https://github.com/paypal/paypal-messages-android', 'messaging-sdk', 'tier2', 'semver-tags', True, 'releases-and-default-branch', 'monthly'),
     ('paypal/paypal-sdk-logos', 'https://github.com/paypal/paypal-sdk-logos', 'assets', 'tier2', 'commit', True, 'default-branch', 'monthly'),
     ('paypal/paypal-rest-api-specifications', 'https://github.com/paypal/paypal-rest-api-specifications', 'api-specification', 'tier1', 'commit', True, 'default-branch', 'monthly'),
+    ('paypal/ai-toolkit', 'https://github.com/paypal/AI-Toolkit', 'developer-tooling', 'tier2', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/v6-web-sdk-sample-integration', 'https://github.com/paypal-examples/v6-web-sdk-sample-integration', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration', 'https://github.com/paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/paypal-android-sdk-demo-app', 'https://github.com/paypal-examples/paypal-android-sdk-demo-app', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
@@ -2613,6 +2614,22 @@ class RegistryTests(unittest.TestCase):
             for repo in repos
         )
         self.assertEqual(APPENDIX_A_INVENTORY, actual)
+
+    def test_paypal_ai_toolkit_tracks_skills_commands_and_agent_configuration(self):
+        repos = load_registry(ROOT / "tracking/github/repo-registry.toml")
+        selected = select_repos(repos, company="paypal", repo_id="paypal/ai-toolkit")
+        self.assertEqual(1, len(selected))
+        repo, = selected
+        capsule, = repo.capsules
+        self.assertEqual("commit-tree-v1", capsule.adapter)
+        self.assertEqual({"skills", "commands"}, set(capsule.default_required_roots))
+        self.assertTrue({
+            "README.md", "package.json", "hooks/hooks.json", ".mcp.json", ".bob/mcp.json",
+            ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json",
+            ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
+            ".cursor-plugin/marketplace.json", ".cursor-plugin/plugin.json",
+        }.issubset(capsule.include_paths))
+        self.assertFalse(repo.ingest_required_paths)
 
     def test_paypal_v6_sample_has_reviewed_enabled_commit_policy(self):
         repos = {

@@ -6,6 +6,12 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-31] ingest | PayPal AI Toolkit `default-branch@89ac03f`
+
+- Added `paypal/AI-Toolkit` as Tier 2 monthly developer tooling. Collected [main at 89ac03f](../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/manifest.json) as an unreleased baseline, not a `1.2.0` release. The collector recognizes the three root plugin descriptors and the hook configuration.
+- Full ingest [github-14aa5db61af2c1acbcf5](../tracking/github/repos/paypal/ai-toolkit/ingest-packets/github-14aa5db61af2c1acbcf5/packet.md) with focused reading: read all 38 retained files, checked their Git blobs and hashes, verified the generated inventories and reviewed the relevant company, index and log sections. No plugin or sandbox execution.
+- Added [[source-github-ai-toolkit]], [[changelog-github-ai-toolkit]] and [[paypal-ai-toolkit]]. Updated [[ai-developer-tools]], [[paypal-checkout]] and [[paypal-fastlane]]. Flagged the funding-helper discrepancy on [[source-paypal-javascript-sdk-reference]]. Updated [[paypal]] and [[paypal-index]].
+
 ## [2026-12-30] ingest | Direct PayPal v6 sample `54e132e`
 
 - Focused delta `github-461d3f52e4a4e97b6c5d` on `main`, [`a8cdccf` to `54e132e`](../tracking/github/repos/paypal/v6-web-sdk-sample-integration/comparisons/default-branch/a8cdccf--54e132e/comparison.json). Read all 14 current guides, the 12 prior versions, affected demo code and cumulative history. Verified both snapshot inventories, all 658 file hashes, the packet and patch. Reviewed relevant shared sections. No change to runnable code or dependencies.
