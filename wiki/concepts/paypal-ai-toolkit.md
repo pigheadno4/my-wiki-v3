@@ -12,6 +12,7 @@ tags: [paypal, developer-tools, agent-skills, mcp, checkout, sandbox]
 | Goal | Starting point |
 | --- | --- |
 | Review checkout code, diagnose a decline or plan a migration | The plugin's best-practices and routing skills. Identify the gateway, Web SDK version and wrapper package first. |
+| Check the rule pack or snippet referenced by the router | [[paypal-ruleshub]] is a separate repository. Its Standard pack contains the dedicated Venmo walkthrough even though the router points to Expanded. |
 | Perform a supported sandbox API operation | The plugin's PayPal MCP connection. Its credentials are distinct from the merchant application's server credentials. |
 | Build a custom agent into an application | [[source-paypal-agent-toolkit]] covers the separate TypeScript and Python libraries. |
 | Accept purchases from shopping assistants | [[agentic-commerce]] covers Store Sync and Agent Ready. Installing a coding plugin does not enable those services. |
@@ -24,6 +25,9 @@ For [[paypal-checkout]], distinguish v5 button methods from v6 session options a
 
 > [!info] Evolving
 > The plugin routes some questions to external RulesHub snippets. Their contents, the tools available to a particular account and the hosted SDK runtime are not pinned by the plugin commit. See [[source-github-ai-toolkit]] for discrepancies and the retained references.
+
+> [!warning] Contradiction - following a routed snippet literally
+> The v6 reference in the toolkit distinguishes a Promise from a function in the second argument to `start()`. The [[source-github-ruleshub|v5 upgrade pack at f46b10a]] shows both. Its function form also disagrees with the retained core 12 types. This is distinct from putting a creation callback in session options.
 
 ## Related
 

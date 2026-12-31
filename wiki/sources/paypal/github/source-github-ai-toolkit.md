@@ -47,6 +47,9 @@ The [routing skill](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-3
 > [!warning] Contradiction - review is not enforcement
 > The [README](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/README.md#L202) describes a required pre-write check. The actual [Claude hook](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/hooks/hooks.json#L2) says “Informational only — never blocks an edit.” It can remind on `Write|Edit`; it does not enforce payment correctness.
 
+> [!warning] Contradiction - external RulesHub instructions versus toolkit examples
+> The router points Venmo questions to Expanded, but [[source-github-ruleshub|RulesHub at f46b10a]] puts its dedicated Venmo walkthrough in Standard. Its upgrade packs defer React despite the toolkit's v6 reference. They also show a function in argument two of `start()` and a mixed-case Fastlane REST payload, both contrary to that reference. Check the selected file against the package and sample before implementing it. The independent [[changelog-github-ruleshub|RulesHub baseline]] does not change what the toolkit contained at `89ac03f`.
+
 ### Checkout, Venmo and saved methods
 
 - **v5:** the [checkout reference](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/skills/paypal-best-practices/references/checkout.md) shows Buttons, server-created Orders v2 orders and server-side capture or authorization after approval. For Venmo the [standalone button example](../../../../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/files/skills/paypal-best-practices/references/venmo.md#L14) tests the instance's `isEligible()` before rendering and keeps PayPal as fallback.

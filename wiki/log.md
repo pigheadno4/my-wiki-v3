@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] ingest | PayPal RulesHub `f46b10a`
+
+Added the [[source-github-ruleshub|seven rule packs]] and [[changelog-github-ruleshub|independent history]]. Compared checkout, saved-payment and Fastlane examples with the AI Toolkit, PayPal JS and the direct v6 sample. See [[paypal-log]].
+
 ## [2026-12-31] ingest | PayPal AI Toolkit `89ac03f`
 
 Added the [[source-github-ai-toolkit|coding-agent plugin]] and its [[changelog-github-ai-toolkit|commit history]]. Distinguished sandbox tools from application libraries and flagged version-specific checkout checks. See [[paypal-log]].

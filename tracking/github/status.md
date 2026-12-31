@@ -486,6 +486,33 @@
   To SHA: `9bc4341eff30239ad2161f3cf8e1f0d719b2f63d`
   Comparison: [manifest](repos/stripe/react-stripe-js/comparisons/default-branch/ab956d5--9bc4341/comparison.json)
 
+## `github-0d144f56140f690dbe01`
+
+- Repository: `paypal/ruleshub`
+- SHA: `f46b10ae1349799a8c9d17d5180887f996bac898`
+- Collection date: `2026-12-31`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/manifest.json)
+- Packet: [review packet](repos/paypal/ruleshub/ingest-packets/github-0d144f56140f690dbe01/packet.md)
+- Review priority: `high`
+- Required reading: `198` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@f46b10a` (recommended `full`)
+  Ref: `main`
+  From SHA: `baseline`
+  To SHA: `f46b10ae1349799a8c9d17d5180887f996bac898`
+  Comparison: Not applicable
+
 ## `github-0d48eb279179bbd22a39`
 
 - Repository: `stripe/stripe-react-native`

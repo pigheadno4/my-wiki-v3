@@ -2,7 +2,7 @@
 title: "PayPal"
 type: company
 tags: [paypal, payment-gateway, checkout, venmo, javascript-sdk, orders-api, vault, recurring-payments, payouts, disputes, reporting, agentic-commerce]
-source_count: 180
+source_count: 181
 ---
 
 ## PayPal
@@ -180,6 +180,8 @@ PayPal-owned peer-to-peer payment network; surfaced as a payment button option i
 ## Developer Experience
 
 [[paypal-ai-toolkit|PayPal AI Toolkit]] provides coding-agent skills, diagnostic commands and a sandbox MCP connection. It is separate from the [[source-paypal-agent-toolkit|application-level Agent Toolkit]]. See [[source-github-ai-toolkit]] for the v5/v6 checkout checks and their limitations.
+
+[[paypal-ruleshub|RulesHub]] supplies seven checkout and migration rule packs referenced by the toolkit. Check [[source-github-ruleshub]] before using the v6 examples: the save-payment callback, returning-buyer token, Fastlane request and React availability guidance differ from the retained package or sample.
 
 The TypeScript Server SDK `@paypal/paypal-server-sdk@2.5.0` adds subscription response lifecycle typing and merchant-managed billing metadata frequency. Its LIFETIME enum does not extend the separate subscription-plan interval type. Runtime dependency/build metadata changes and missing release notes are recorded with the exact source comparison. [[source-github-paypal-typescript-server-sdk]] [[changelog-github-paypal-typescript-server-sdk]]
 
@@ -383,6 +385,8 @@ Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side on
 - [[changelog-github-paypal-sdk-client]] - independent SDK Client package history from `4.0.206`
 - [[source-github-ai-toolkit]] - coding-agent plugin, sandbox MCP, checkout diagnostics and Fastlane integration paths
 - [[changelog-github-ai-toolkit]] - independent default-branch history from `89ac03f`
+- [[source-github-ruleshub]] - seven coding-agent rule packs, checkout migration, vaulting and integration discrepancies
+- [[changelog-github-ruleshub]] - independent RulesHub default-branch history from `f46b10a`
 - [[source-github-paypal-messaging-components]] — released `1.101.0` plus unreleased history through `95a481d`: APR disclosure, Spending Power, German labels and calculator editing
 - [[changelog-github-paypal-messaging-components]] — package-qualified `1.95.1` through `1.101.0` ledger plus separate unreleased checkpoints
 - [[source-github-react-paypal-js-v8]] — GitHub react-paypal-js v8 source: ScriptProvider internals, reducer state machine, Buttons lifecycle, CardFields architecture

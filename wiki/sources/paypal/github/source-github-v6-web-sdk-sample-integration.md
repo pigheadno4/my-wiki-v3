@@ -34,6 +34,9 @@ The previous checkpoint is `default-branch@8c60d0d`, committed November 11 and i
 
 The latest locally ingested checkpoint, `default-branch@54e132e` (December 30, 2026), expands the checkout and vaulting guides without changing the runnable sample. The December 19 checkpoint `default-branch@a8cdccf` adopted the new v6-default package majors, migrated sample sessions to callbacks and added twelve guides. The December 13 checkpoint `default-branch@b724ff9` was dependency-only.
 
+> [!warning] Contradiction - RulesHub checkout, saving and reuse
+> [[source-github-ruleshub|RulesHub at f46b10a]] mixes a function in argument two of `start()`, `data.setupToken` and a void save approval. The `54e132e` guides put creation callbacks in session options or pass an explicit Promise to `start()`. Saving uses `vaultSetupToken` and waits for server exchange and storage. The pack's returning-buyer page also mixes v5 Buttons and a local row ID with a v6 label. The direct v6 example separates editing from paying with an actual vault ID and checks for an already completed order. These are different examples, not changes to the sample commit.
+
 ## Change from `a8cdccf` to `54e132e`
 
 **Documentation only.** At `default-branch@54e132e` the [guide index](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/README.md) adds [prerequisites and server endpoints](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/00-before-you-begin.md) and a [go-live checklist](../../../../raw/github/paypal/v6-web-sdk-sample-integration/snapshots/2026-12-30-54e132e/files/docs/paypal-payments/08-go-live.md). The other twelve guide files changed. The runnable HTML, React, TypeScript and Node code and dependency declarations did not. This is sample guidance, not a package release, proof of hosted SDK behavior or merchant eligibility.

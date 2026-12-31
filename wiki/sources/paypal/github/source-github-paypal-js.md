@@ -36,6 +36,9 @@ tags: [paypal, javascript-sdk, react, npm, typescript, github-repository, venmo]
 
 Latest ingested checkpoint (December 17, 2026): core `12.0.0` and React `11.0.0` share commit `9ff5746`. Package roots now default to v6; legacy integrations must explicitly use `/sdk-v5`. Each release has its own evidence and comparison below.
 
+> [!warning] Contradiction - RulesHub's copied v6 types
+> [[source-github-ruleshub|RulesHub at f46b10a]] says to wait for React and describes a void save approval. At `9ff5746` React exports the v6 provider. Core's [PayPal session declarations](../../../../raw/github/paypal/paypal-js/snapshots/2026-12-17-9ff5746/files/packages/paypal-js/types/v6/components/paypal-payments.d.ts#L100) specify `vaultSetupToken`, a Promise-returning save approval and a Promise, not a function, for argument two of `start()`. The separate [[source-github-v6-web-sdk-sample-integration|54e132e sample]] recommends creation callbacks in session options. These fields are not declared on the retained direct PayPal session options. Do not infer hosted behavior from that typing gap.
+
 December 12 checkpoint (historical): core `11.3.1` and React `10.6.2` share commit `7ffa7e5`. Core fixes v6 library declaration checks; React fixes React 19 JSX types and dispatches PayPal Credit save-payment to the intended factory. Neither introduces a new returning-buyer View/Edit Saved Payment wrapper.
 
 ### November 2 checkpoint (historical)

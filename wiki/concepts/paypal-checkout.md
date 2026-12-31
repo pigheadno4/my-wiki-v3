@@ -187,6 +187,9 @@ For a Braintree merchant, the v11 React package import can look identical while 
 > [!warning] Contradiction - applying the AI Toolkit's React check to v6
 > The `89ac03f` [[source-github-ai-toolkit|doctor checklist]] expects `PayPalScriptProvider` for both SDK versions. In [[source-github-paypal-js|React 11.0.0]], direct v6 uses `PayPalProvider` from the package root; `PayPalScriptProvider` is the v5 provider under `/sdk-v5`. The toolkit's warning against passing a function as argument two of `start()` does not rule out a `createOrder` callback in the session options.
 
+> [!warning] Contradiction - RulesHub initialization and order creation
+> [[source-github-ruleshub|RulesHub at f46b10a]] alternately requires a client token or allows both credentials. Core 12 and the direct v6 sample accept **one** of `clientId` and `clientToken`. The sample uses a public client ID for ordinary checkout and a server-generated client token for saving. For one-time checkout, the sample puts `createOrder` in session options; the explicit second argument to `start()` in the core 12 declarations is a Promise of `{ orderId }`, not a function. Do not combine those paths.
+
 ### Direct v6 sample dependency update at `b724ff9`
 
 The direct sample declares core loader `^11.3.1` in its TypeScript one-time checkout and React wrapper `^10.6.2` in its prebuilt pages. This adopts the package versions documented in [[source-github-paypal-js]] without adding a new checkout, Credit save-payment, or returning-buyer example. See [[source-github-v6-web-sdk-sample-integration]].

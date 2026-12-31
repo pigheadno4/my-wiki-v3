@@ -6,6 +6,12 @@ tags: [paypal, github-repository, operations]
 
 > PayPal-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2026-12-31] ingest | PayPal RulesHub `default-branch@f46b10a`
+
+- Registered `paypal/ruleshub` as Tier 2 monthly developer tooling. The [main snapshot](../raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/manifest.json) is a commit baseline, not a tagged `1.0.0` release.
+- Full ingest [github-0d144f56140f690dbe01](../tracking/github/repos/paypal/ruleshub/ingest-packets/github-0d144f56140f690dbe01/packet.md) with focused reading. Read all 193 retained files: seven pack instructions, 83 mappings, 98 JavaScript-folder examples and references, and five repository files. Checked Git blobs, hashes and generated inventories mechanically and reviewed the relevant shared sections. No installer, SDK or payment execution.
+- Added [[source-github-ruleshub]], [[changelog-github-ruleshub]] and [[paypal-ruleshub]]. Flagged conflicting guidance on [[source-github-ai-toolkit]], [[source-github-paypal-js]] and [[source-github-v6-web-sdk-sample-integration]] without changing their ingest dates. Updated [[ai-developer-tools]], [[paypal-ai-toolkit]], [[paypal-checkout]], [[paypal-vault]], [[paypal-fastlane]], [[paypal]] and [[paypal-index]].
+
 ## [2026-12-31] ingest | PayPal AI Toolkit `default-branch@89ac03f`
 
 - Added `paypal/AI-Toolkit` as Tier 2 monthly developer tooling. Collected [main at 89ac03f](../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/manifest.json) as an unreleased baseline, not a `1.2.0` release. The collector recognizes the three root plugin descriptors and the hook configuration.

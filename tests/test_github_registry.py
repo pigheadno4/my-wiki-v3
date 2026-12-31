@@ -35,6 +35,7 @@ APPENDIX_A_INVENTORY = (
     ('paypal/paypal-sdk-logos', 'https://github.com/paypal/paypal-sdk-logos', 'assets', 'tier2', 'commit', True, 'default-branch', 'monthly'),
     ('paypal/paypal-rest-api-specifications', 'https://github.com/paypal/paypal-rest-api-specifications', 'api-specification', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal/ai-toolkit', 'https://github.com/paypal/AI-Toolkit', 'developer-tooling', 'tier2', 'commit', True, 'default-branch', 'monthly'),
+    ('paypal/ruleshub', 'https://github.com/paypal/ruleshub', 'developer-tooling', 'tier2', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/v6-web-sdk-sample-integration', 'https://github.com/paypal-examples/v6-web-sdk-sample-integration', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration', 'https://github.com/paypal-examples/v6-web-sdk-with-braintree-sdk-sample-integration', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
     ('paypal-examples/paypal-android-sdk-demo-app', 'https://github.com/paypal-examples/paypal-android-sdk-demo-app', 'sample-app', 'tier1', 'commit', True, 'default-branch', 'monthly'),
@@ -2629,6 +2630,35 @@ class RegistryTests(unittest.TestCase):
             ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
             ".cursor-plugin/marketplace.json", ".cursor-plugin/plugin.json",
         }.issubset(capsule.include_paths))
+        self.assertFalse(repo.ingest_required_paths)
+
+    def test_paypal_ruleshub_tracks_all_packs_with_javascript_snippets_only(self):
+        repos = load_registry(ROOT / "tracking/github/repo-registry.toml")
+        repo, = select_repos(repos, company="paypal", repo_id="paypal/ruleshub")
+        self.assertTrue(repo.enabled)
+        self.assertEqual(("tier2", "monthly", "commit", "default-branch"), (
+            repo.priority, repo.collection_frequency, repo.version_strategy, repo.track,
+        ))
+        capsule, = repo.capsules
+        self.assertEqual("commit-tree-v1", capsule.adapter)
+        packs = {
+            "paypal-checkout/standard-checkout",
+            "paypal-checkout/expanded-checkout",
+            "paypal-checkout/enterprise-checkout",
+            "paypal-bnpl-us",
+            "upgrade-nvp-soap-to-rest",
+            "upgrade-to-v6/v4-to-v6-upgrade",
+            "upgrade-to-v6/v5-to-v6-upgrade",
+        }
+        self.assertEqual(
+            {f"{pack}/{folder}" for pack in packs for folder in ("mappings", "snippets/javascript")},
+            set(capsule.default_required_roots),
+        )
+        self.assertEqual(
+            {"README.md", "LICENSE", "package.json", "bin/cli.js", "bin/postinstall.js"}
+            | {f"{pack}/rules.md" for pack in packs},
+            set(capsule.include_paths),
+        )
         self.assertFalse(repo.ingest_required_paths)
 
     def test_paypal_v6_sample_has_reviewed_enabled_commit_policy(self):

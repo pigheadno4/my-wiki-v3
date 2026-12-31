@@ -62,6 +62,7 @@ Generated: `2026-12-31`
 | paypal | `paypal/paypal-sdk-release` | tier2 | semver-tags / tagged-tree-v1 | monthly | 2026-12-30 | ingested | 2027-01-30 | `wait` |
 | paypal | `paypal/paypal-typescript-server-sdk` | tier2 | semver-tags / npm-tracked-source-v1 | monthly | 2026-12-28 | ingested | 2027-01-28 | `wait` |
 | paypal | `paypal/postman-collections` | tier2 | commit / commit-tree-v1 | monthly | 2026-12-28 | ingested | 2027-01-28 | `wait` |
+| paypal | `paypal/ruleshub` | tier2 | commit / commit-tree-v1 | monthly | 2026-12-31 | ingested | 2027-01-31 | `wait` |
 | stripe | `stripe/react-stripe-js` | tier1 | semver-tags / npm-tracked-source-v1 | weekly | 2026-12-29 | ingested | 2027-01-05 | `wait` |
 | stripe | `stripe/stripe-android` | tier1 | semver-tags / tagged-tree-v1 | weekly | 2026-12-28 | ingested | 2027-01-04 | `wait` |
 | stripe | `stripe/stripe-ios` | tier1 | semver-tags / tagged-tree-v1 | weekly | 2026-12-28 | ingested | 2027-01-04 | `wait` |

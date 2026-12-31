@@ -1,0 +1,413 @@
+# GitHub ingest packet
+
+- Repository: `paypal/ruleshub`
+- Work item: `github-0d144f56140f690dbe01`
+- Snapshot: `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/manifest.json`
+- Recommended mode: `full`
+- Review priority: `high`
+
+- Ref: `default-branch@f46b10a` (`main`)
+- Transition: `baseline` -> `f46b10ae1349799a8c9d17d5180887f996bac898`
+- Author date: `2026-11-06T11:17:45-07:00`
+- Commit date: `2026-11-06T11:17:45-07:00`
+
+## Required reading
+
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/LICENSE`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/README.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/bin/cli.js`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/bin/postinstall.js`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/package.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-bnpl-us/mappings/pay-later-buttons.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-bnpl-us/mappings/pay-later-messaging.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-bnpl-us/rules.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-bnpl-us/snippets/javascript/pay-later-buttons.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-bnpl-us/snippets/javascript/pay-later-messaging.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-bnpl-us/snippets/javascript/pay-later-server.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/agentic-commerce.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/braintree-3d-secure.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/braintree-fraud-tools.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/braintree-setup.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/braintree-transactions.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/braintree-vault.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/drop-in-ui.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/error-handling.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/hosted-fields.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/multiparty-disputes.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/multiparty-orders.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/multiparty-seller-onboarding.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/mappings/webhooks.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/rules.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/agentic-commerce.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/braintree-3d-secure.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/braintree-client-token.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/braintree-transaction.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/braintree-vault.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/drop-in-ui-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/error-handling.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/hosted-fields-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/multiparty-capture.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/multiparty-create-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/prerequisites.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/seller-onboarding.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/enterprise-checkout/snippets/javascript/webhooks.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/3d-secure.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/apple-pay.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/capture-order.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/card-fields.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/card-vaulting.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/create-order.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/error-handling.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/fastlane.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/google-pay.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/sdk-initialization.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/mappings/webhooks.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/rules.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/3ds-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/apple-pay-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/capture-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/card-fields-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/card-vaulting.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/client-token-generation.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/create-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/error-handling.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/fastlane-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/google-pay-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/prerequisites.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/sdk-initialization.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/expanded-checkout/snippets/javascript/webhooks.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/authorize-order.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/button-configuration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/capture-order.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/create-order.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/error-handling.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/pay-later.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/sdk-initialization.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/venmo.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/mappings/webhooks.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/rules.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/authorize-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/button-customization.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/capture-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/client-token-generation.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/create-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/error-handling.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/get-order-details.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/pay-later-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/prerequisites.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/refund-payment.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/sdk-initialization.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/venmo-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/paypal-checkout/standard-checkout/snippets/javascript/webhooks.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/CreateBillingAgreement.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/activateMappings.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/planMappings.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/productMappings.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/subscriptionMappings.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/DoCapture.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/DoExpressCheckoutPayment.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/DoReauthorization.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/DoReferenceTransaction.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/DoVoid.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/GetBillingAgreementCustomerDetails.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/GetExpressCheckoutDetails.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/GetRecurringPaymentsProfileDetails.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/GetTransactionDetails.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/ManageRecurringPaymentsProfileStatus.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/MassPay.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/RefundTransaction.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/SetCustomerBillingAgreement.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/SetExpressCheckout.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/TransactionSearch.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/mappings/UpdateRecurringPaymentsProfile.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/rules.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/GetBillingAgreementCustomerDetails.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/Prerequisites.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/SetCustomerBillingAgreement.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/authorize-or-capture-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/capture-payment.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/create-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/create-payment-token.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/create-setup-token.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/create-subscription.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/get-order-details.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/get-subscription-details.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/get-user-info.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/list-balances.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/manage-subscription-status.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/oauth-authentication.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/reauthorize-auth.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/refund-transaction.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/security-patterns.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/transaction-search.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/update-subscription.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/vaulted-payments.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/void-auth.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-nvp-soap-to-rest/snippets/javascript/webhooks.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/3ds-guide.js`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/advanced-operations-migration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/button-customization-migration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/card-fields-guide.js`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/card-vaulting-guide.js`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/cards-standalone-guide.js`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/error-handling-migration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/fastlane-guide.js`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/paylater-migration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/sdk-initialization.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/server-integration-migration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/terminology-mapping.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/vault-migration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/mappings/venmo-migration.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/rules.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/3ds-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/authorize-and-capture.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/capture-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/card-vaulting.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/client-token-generation.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/complete-server-example.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/create-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/error-handling.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/fastlane-backend.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/paypal-vaulting.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/refund-payment.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-button-terminology-to-v6.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-to-v6-basic-migration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-to-v6-fastlane-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-venmo-to-v6.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/void-authorization.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/3ds.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/card-fields.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/card-vaulting.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/client-token.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/eligibility-methods.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/error-handling.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/fastlane.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/paylater-credit.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/paypal-one-time-payment.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/paypal-save-payment.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/presentation-modes.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/sdk-initialization.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/mappings/venmo-payment.json`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/rules.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/3ds-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/TYPESCRIPT_TYPES.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/capture-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/card-fields-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/card-vaulting-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/client-token-generation.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/create-order.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/create-payment-token.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/create-setup-token.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/error-handling.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/fastlane-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/get-order-details.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/paylater-credit-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/save-payment-button.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/sdk-initialization.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/use-saved-payment.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/files/upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/venmo-integration.md`
+- `raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/manifest.json`
+- `wiki/companies/paypal.md`
+- `wiki/log.md`
+- `wiki/paypal-index.md`
+- `wiki/paypal-log.md`
+
+## Selected changes
+
+- `added` `LICENSE`
+- `added` `README.md`
+- `added` `bin/cli.js`
+- `added` `bin/postinstall.js`
+- `added` `package.json`
+- `added` `paypal-bnpl-us/mappings/pay-later-buttons.json`
+- `added` `paypal-bnpl-us/mappings/pay-later-messaging.json`
+- `added` `paypal-bnpl-us/rules.md`
+- `added` `paypal-bnpl-us/snippets/javascript/pay-later-buttons.md`
+- `added` `paypal-bnpl-us/snippets/javascript/pay-later-messaging.md`
+- `added` `paypal-bnpl-us/snippets/javascript/pay-later-server.md`
+- `added` `paypal-checkout/enterprise-checkout/mappings/agentic-commerce.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/braintree-3d-secure.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/braintree-fraud-tools.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/braintree-setup.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/braintree-transactions.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/braintree-vault.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/drop-in-ui.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/error-handling.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/hosted-fields.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/multiparty-disputes.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/multiparty-orders.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/multiparty-seller-onboarding.json`
+- `added` `paypal-checkout/enterprise-checkout/mappings/webhooks.json`
+- `added` `paypal-checkout/enterprise-checkout/rules.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/agentic-commerce.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/braintree-3d-secure.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/braintree-client-token.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/braintree-transaction.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/braintree-vault.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/drop-in-ui-integration.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/error-handling.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/hosted-fields-integration.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/multiparty-capture.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/multiparty-create-order.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/prerequisites.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/seller-onboarding.md`
+- `added` `paypal-checkout/enterprise-checkout/snippets/javascript/webhooks.md`
+- `added` `paypal-checkout/expanded-checkout/mappings/3d-secure.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/apple-pay.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/capture-order.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/card-fields.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/card-vaulting.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/create-order.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/error-handling.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/fastlane.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/google-pay.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/sdk-initialization.json`
+- `added` `paypal-checkout/expanded-checkout/mappings/webhooks.json`
+- `added` `paypal-checkout/expanded-checkout/rules.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/3ds-integration.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/apple-pay-integration.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/capture-order.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/card-fields-integration.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/card-vaulting.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/client-token-generation.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/create-order.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/error-handling.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/fastlane-integration.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/google-pay-integration.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/prerequisites.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/sdk-initialization.md`
+- `added` `paypal-checkout/expanded-checkout/snippets/javascript/webhooks.md`
+- `added` `paypal-checkout/standard-checkout/mappings/authorize-order.json`
+- `added` `paypal-checkout/standard-checkout/mappings/button-configuration.json`
+- `added` `paypal-checkout/standard-checkout/mappings/capture-order.json`
+- `added` `paypal-checkout/standard-checkout/mappings/create-order.json`
+- `added` `paypal-checkout/standard-checkout/mappings/error-handling.json`
+- `added` `paypal-checkout/standard-checkout/mappings/pay-later.json`
+- `added` `paypal-checkout/standard-checkout/mappings/sdk-initialization.json`
+- `added` `paypal-checkout/standard-checkout/mappings/venmo.json`
+- `added` `paypal-checkout/standard-checkout/mappings/webhooks.json`
+- `added` `paypal-checkout/standard-checkout/rules.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/authorize-order.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/button-customization.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/capture-order.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/client-token-generation.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/create-order.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/error-handling.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/get-order-details.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/pay-later-integration.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/prerequisites.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/refund-payment.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/sdk-initialization.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/venmo-integration.md`
+- `added` `paypal-checkout/standard-checkout/snippets/javascript/webhooks.md`
+- `added` `upgrade-nvp-soap-to-rest/mappings/CreateBillingAgreement.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/activateMappings.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/planMappings.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/productMappings.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/CreateRecurringPaymentsProfile/subscriptionMappings.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/DoCapture.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/DoExpressCheckoutPayment.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/DoReauthorization.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/DoReferenceTransaction.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/DoVoid.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/GetBillingAgreementCustomerDetails.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/GetExpressCheckoutDetails.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/GetRecurringPaymentsProfileDetails.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/GetTransactionDetails.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/ManageRecurringPaymentsProfileStatus.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/MassPay.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/RefundTransaction.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/SetCustomerBillingAgreement.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/SetExpressCheckout.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/TransactionSearch.json`
+- `added` `upgrade-nvp-soap-to-rest/mappings/UpdateRecurringPaymentsProfile.json`
+- `added` `upgrade-nvp-soap-to-rest/rules.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/GetBillingAgreementCustomerDetails.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/Prerequisites.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/SetCustomerBillingAgreement.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/authorize-or-capture-order.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/capture-payment.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/create-order.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/create-payment-token.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/create-setup-token.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/create-subscription.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/get-order-details.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/get-subscription-details.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/get-user-info.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/list-balances.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/manage-subscription-status.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/oauth-authentication.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/reauthorize-auth.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/refund-transaction.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/security-patterns.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/transaction-search.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/update-subscription.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/vaulted-payments.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/void-auth.md`
+- `added` `upgrade-nvp-soap-to-rest/snippets/javascript/webhooks.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/3ds-guide.js`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/advanced-operations-migration.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/button-customization-migration.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/card-fields-guide.js`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/card-vaulting-guide.js`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/cards-standalone-guide.js`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/error-handling-migration.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/fastlane-guide.js`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/paylater-migration.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/sdk-initialization.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/server-integration-migration.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/terminology-mapping.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/vault-migration.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/mappings/venmo-migration.json`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/rules.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/3ds-integration.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/authorize-and-capture.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/capture-order.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/card-vaulting.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/client-token-generation.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/complete-server-example.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/create-order.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/error-handling.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/fastlane-backend.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/paypal-vaulting.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/refund-payment.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-button-terminology-to-v6.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-to-v6-basic-migration.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-to-v6-fastlane-integration.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/v4-venmo-to-v6.md`
+- `added` `upgrade-to-v6/v4-to-v6-upgrade/snippets/javascript/void-authorization.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/3ds.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/card-fields.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/card-vaulting.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/client-token.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/eligibility-methods.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/error-handling.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/fastlane.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/paylater-credit.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/paypal-one-time-payment.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/paypal-save-payment.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/presentation-modes.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/sdk-initialization.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/mappings/venmo-payment.json`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/rules.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/3ds-integration.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/TYPESCRIPT_TYPES.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/capture-order.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/card-fields-integration.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/card-vaulting-integration.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/client-token-generation.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/create-order.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/create-payment-token.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/create-setup-token.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/error-handling.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/fastlane-integration.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/get-order-details.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/paylater-credit-integration.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/save-payment-button.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/sdk-initialization.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/use-saved-payment.md`
+- `added` `upgrade-to-v6/v5-to-v6-upgrade/snippets/javascript/venmo-integration.md`
+
+## Excluded changes
+
+- None
