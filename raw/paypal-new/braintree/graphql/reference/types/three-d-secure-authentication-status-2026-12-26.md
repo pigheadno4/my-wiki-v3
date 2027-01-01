@@ -1,0 +1,88 @@
+<!-- Source URL: https://developer.paypal.com/braintree/graphql/reference/types/three-d-secure-authentication-status.md -->
+<!-- Fetched: 2026-12-26 -->
+<!-- Discovery: paypal-new sealed inventory -->
+
+# ThreeDSecureAuthenticationStatus
+
+Enum · GraphQL API
+
+The 3D Secure authentication status of the card.
+
+## Values
+
+- `AUTHENTICATE_ATTEMPT_SUCCESSFUL`
+- `AUTHENTICATE_ERROR`
+- `AUTHENTICATE_FAILED`
+- `AUTHENTICATE_FAILED_ACS_ERROR`
+- `AUTHENTICATE_FRICTIONLESS_FAILED`
+- `AUTHENTICATE_REJECTED`
+- `AUTHENTICATE_SIGNATURE_VERIFICATION_FAILED` — deprecated since 2024-05-23
+- `AUTHENTICATE_SUCCESSFUL`
+- `AUTHENTICATE_SUCCESSFUL_ISSUER_NOT_PARTICIPATING` — deprecated since 2021-01-06
+- `AUTHENTICATE_UNABLE_TO_AUTHENTICATE`
+- `AUTHENTICATION_BYPASSED` — deprecated since 2024-06-07
+- `AUTHENTICATION_UNAVAILABLE`
+- `CHALLENGE_REQUIRED`
+- `DATA_ONLY_SUCCESSFUL`
+- `EXEMPTION_LOW_VALUE_SUCCESSFUL`
+- `EXEMPTION_TRA_SUCCESSFUL`
+- `LOOKUP_BYPASSED`
+- `LOOKUP_CARD_ERROR`
+- `LOOKUP_ENROLLED` — deprecated since 2025-11-25
+- `LOOKUP_ERROR`
+- `LOOKUP_FAILED_ACS_ERROR`
+- `LOOKUP_NOT_ENROLLED`
+- `LOOKUP_SERVER_ERROR`
+- `MPI_SERVER_ERROR`
+- `SKIPPED_DUE_TO_ADAPTIVE_AUTHENTICATION` — deprecated since 2026-10-01
+- `SKIPPED_DUE_TO_RULE`
+- `SKIPPED_DUE_TO_SMART_AUTHENTICATION`
+- `UNSUPPORTED_ACCOUNT_TYPE`
+- `UNSUPPORTED_CARD`
+- `UNSUPPORTED_THREE_D_SECURE_VERSION`
+
+## Used by
+
+- [ThreeDSecureAuthentication](/braintree/graphql/reference/types/three-d-secure-authentication) — Object; authenticationStatus
+- [ThreeDSecureDetails](/braintree/graphql/reference/types/three-d-secure-details) — Object; authenticationStatus
+
+## GraphQL definition
+
+```graphql
+enum ThreeDSecureAuthenticationStatus {
+  AUTHENTICATE_ATTEMPT_SUCCESSFUL
+  AUTHENTICATE_ERROR
+  AUTHENTICATE_FAILED
+  AUTHENTICATE_FAILED_ACS_ERROR
+  AUTHENTICATE_FRICTIONLESS_FAILED
+  AUTHENTICATE_REJECTED
+  AUTHENTICATE_SIGNATURE_VERIFICATION_FAILED @deprecated(reason: "This was a 3DS1 status.")
+  AUTHENTICATE_SUCCESSFUL
+  AUTHENTICATE_SUCCESSFUL_ISSUER_NOT_PARTICIPATING @deprecated(reason: "No longer applicable.")
+  AUTHENTICATE_UNABLE_TO_AUTHENTICATE
+  AUTHENTICATION_BYPASSED @deprecated(reason: "No longer applicable.")
+  AUTHENTICATION_UNAVAILABLE
+  CHALLENGE_REQUIRED
+  DATA_ONLY_SUCCESSFUL
+  EXEMPTION_LOW_VALUE_SUCCESSFUL
+  EXEMPTION_TRA_SUCCESSFUL
+  LOOKUP_BYPASSED
+  LOOKUP_CARD_ERROR
+  LOOKUP_ENROLLED @deprecated(reason: "This was a 3DS1 status.")
+  LOOKUP_ERROR
+  LOOKUP_FAILED_ACS_ERROR
+  LOOKUP_NOT_ENROLLED
+  LOOKUP_SERVER_ERROR
+  MPI_SERVER_ERROR
+  SKIPPED_DUE_TO_ADAPTIVE_AUTHENTICATION @deprecated(reason: "Replaced with SKIPPED_DUE_TO_SMART_AUTHENTICATION.")
+  SKIPPED_DUE_TO_RULE
+  SKIPPED_DUE_TO_SMART_AUTHENTICATION
+  UNSUPPORTED_ACCOUNT_TYPE
+  UNSUPPORTED_CARD
+  UNSUPPORTED_THREE_D_SECURE_VERSION
+}
+```
+
+---
+
+[View the complete GraphQL schema on GitHub](https://raw.githubusercontent.com/braintree/graphql-api/refs/heads/master/schema.graphql)

@@ -1,0 +1,881 @@
+--- raw/paypal-new/agent-ready/agentic-commerce-protocol-2026-07-15.md
++++ raw/paypal-new/agent-ready/agentic-commerce-protocol-2026-12-26.md
+@@ -1,3 +1,7 @@
++---
++title: Agentic Commerce Protocol integration
++---
++
+ # Agentic Commerce Protocol integration (/agent-ready/agentic-commerce-protocol)
+ 
+ 
+@@ -218,11 +222,11 @@
+ }
+ ```
+ 
+-| Parameter                                    | Description                                                                                                                                                                                                                                        |
+-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+-| `payment_provider.provider`                  | Payment provider. Set to `braintree`.                                                                                                                                                                                                              |
+-| `payment_provider.supported_payment_methods` | An array of payment methods that your Braintree integration supports. Available values are: <br /> `card`<br />`applepay`<br />`googlepay` <br /> <br />Other options, including these, are coming soon: <br />`paypal_wallet`<br />`venmo_wallet` |
+-| `merchant_id`                                | Your Braintree [merchant ID](https://developer.paypal.com/braintree/articles/control-panel/important-gateway-credentials#merchant-id), which identifies your Braintree account.                                                                    |
++| Parameter                                    | Description                                                                                                                                                                     |
++| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| `payment_provider.provider`                  | Payment provider. Set to `braintree`.                                                                                                                                           |
++| `payment_provider.supported_payment_methods` | An array of payment methods that your Braintree integration supports. Available values are: <br /> `card`<br />`applepay`<br />`googlepay`                                      |
++| `merchant_id`                                | Your Braintree [merchant ID](https://developer.paypal.com/braintree/articles/control-panel/important-gateway-credentials#merchant-id), which identifies your Braintree account. |
+ 
+ > **Info:** OpenAI uses the `merchant_id` that you provide here in the
+ > `allowance.merchant_id` field when it requests delegated payment tokens.
+@@ -236,177 +240,7 @@
+ 
+ Now you can go to the ChatGPT prompt screen, click the plus (+) symbol, select your application, and enter the prompt to display your widget.
+ 
+-{/* ## Enable Instant Checkout in standard ChatGPT
+-
+-  This integration path is for you if you are a merchant who:
+-
+-  - Wants to enable commerce directly in ChatGPT's conversational interface without building a custom app
+-  - Have applied and been approved by [Open AI for Instant Checkout](https://chatgpt.com/merchants)
+-
+-  ### Step 1: Specify Braintree as your payment provider
+-
+-  When ChatGPT initiates checkout, your server's `/checkout_sessions` response must specify Braintree as the payment provider according to the [ACP agentic checkout specification](https://developers.openai.com/commerce/specs/checkout#agentic-checkout-specification), as shown in the following example.
+-
+-  ```json
+-  {
+-  "payment_provider": {
+-    "provider": "braintree",
+-    "supported_payment_methods": ["card"],
+-    "merchant_id": "your_braintree_merchant_id"
+-  }
+-  }
+-  ```
+-
+-  | Parameter                                    | Description                                                                                                                                                                                                                                                   |
+-  | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+-  | `payment_provider.provider`                  | Payment provider. Set to `braintree`.                                                                                                                                                                                                                         |
+-  | `payment_provider.supported_payment_methods` | An array of payment methods that your Braintree integration supports. The current value is `card` for credit and debit cards, but other options, including these, are coming soon: <br />`paypal_wallet`<br />`venmo_wallet`<br />`applepay`<br />`googlepay` |
+-  | `merchant_id`                                | Your Braintree [merchant ID](https://developer.paypal.com/braintree/articles/control-panel/important-gateway-credentials#merchant-id), which identifies your Braintree account.                                                                               |
+-
+-  <Callout type="info">
+-  OpenAI uses the `merchant_id` that you provide here in the
+-  `allowance.merchant_id` field when it requests delegated payment tokens.
+-  </Callout>
+-
+-  ### Step 2: Receive the payment token
+-
+-  When the buyer confirms payment through ChatGPT, OpenAI makes a POST request to your `checkout_sessions/{checkout_session_id}/complete` endpoint with the token.
+-
+-  <Callout type="info">
+-  The payment token in `payment_data.token`, for example
+-  `"tokencc_bf_abc123_456def_ghijkl_mno789_pqr"` is a one-time-use token that
+-  you can process using your existing Braintree integration to complete the
+-  payment. In Braintree, this type of token is called a [payment method
+-  nonce](https://developer.paypal.com/braintree/docs/guides/payment-method-nonces).
+-  It serves as a secure, single-use reference to the buyer's payment
+-  information. It is bound to a merchant ID and includes amount and time
+-  restrictions that you can configure.
+-  </Callout>
+-
+-  <CodeGroup>
+-  ```javascript Endpoint
+-  POST /checkout_sessions/{checkout_session_id}/complete
+-  ```
+-  ```json Request payload [expandable]
+-  {
+-  "buyer": {
+-    "first_name": "Jane",
+-    "last_name": "Doe",
+-    "email": "janedoe@example.com",
+-    "phone_number": "17733441458"
+-  },
+-  "payment_data": {
+-    "token": "id_of_payment_method",
+-    "provider": "braintree",
+-    "billing_address": {
+-      "name": "Jane Doe",
+-      "line_one": "123 Main St",
+-      "line_two": "Apt 123",
+-      "city": "San Jose",
+-      "state": "CA",
+-      "country": "US",
+-      "postal_code": "95086"
+-    }
+-  }
+-  }
+-  ```
+-  </CodeGroup>
+-
+-  ### Step 3: Process the payment
+-
+-  Use the payment method nonce exactly as you would use any payment method nonce in Braintree's [transaction.sale](https://developer.paypal.com/braintree/docs/reference/request/transaction/sale/php) method or [chargePaymentMethod](https://developer.paypal.com/braintree/graphql/reference/#Mutation--chargePaymentMethod) GraphQL mutation.
+-
+-  <CodeGroup>
+-  ```javascript SDK example
+-  require "braintree"
+-
+-  gateway = Braintree::Gateway.new(
+-  environment: :production,
+-  merchant_id: "your_merchant_id",
+-  public_key: "your_public_key",
+-  private_key: "your_private_key",
+-  )
+-
+-  result = gateway.transaction.sale(
+-  amount: "10.00",
+-  payment_method_nonce: "id_of_payment_method", # The delegated payment token
+-  options: {
+-  submit_for_settlement: true
+-  }
+-  )
+-
+-  if result.success?
+-  puts "Transaction ID: #{result.transaction.id}"
+-  else
+-  puts "Error: #{result.message}"
+-  end
+-
+-  ````
+-  ```javascript API: GraphQL mutation [expandable]
+-  mutation ChargePaymentMethod($input: ChargePaymentMethodInput!) {
+-  chargePaymentMethod(input: $input) {
+-    transaction {
+-      id
+-      status
+-      amount {
+-        value
+-        currencyIsoCode
+-      }
+-    }
+-  }
+-  }
+-  ````
+-
+-  ```json API: Input [expandable]
+-  {
+-  "input": {
+-    "paymentMethodId": "id_of_payment_method",
+-    "transaction": {
+-      "amount": "10.00"
+-    },
+-    "options": {
+-      "submitForSettlement": true
+-    }
+-  }
+-  }
+-  ```
+-
+-  ```json API: Success response [expandable]
+-  {
+-  "data": {
+-    "chargePaymentMethod": {
+-      "transaction": {
+-        "id": "id_of_transaction",
+-        "status": "SUBMITTED_FOR_SETTLEMENT",
+-        "amount": {
+-          "value": "10.00",
+-          "currencyIsoCode": "USD"
+-        }
+-      }
+-    }
+-  }
+-  }
+-  ```
+-
+-  ```json API: Error response
+-  {
+-  "errors": [
+-    {
+-      "message": "Transaction amount exceeds the payment method maximum amount.",
+-      "locations": [{ "line": 2, "column": 3 }],
+-      "path": ["chargePaymentMethod"],
+-      "extensions": {
+-        "errorClass": "VALIDATION",
+-        "errorType": "user_error",
+-        "legacyCode": "915266",
+-        "inputPath": ["input", "transaction", "amount"]
+-      }
+-    }
+-  ]
+-  }
+-  ```
+-
+-  </CodeGroup> */}
++ 
+ 
+ ## Allowance validation [#allowance-validation]
+ 
+--- raw/paypal-new/ai-tools/agent-tools-2026-07-15.md
++++ raw/paypal-new/ai-tools/agent-tools-2026-12-26.md
+@@ -1,3 +1,7 @@
++---
++title: Agent tools reference
++---
++
+ # Agent tools reference (/ai-tools/agent-tools)
+ 
+ 
+@@ -71,7 +75,7 @@
+ 
+ ## Additional tools for remote MCP server [#additional-tools-for-remote-mcp-server]
+ 
+-PayPal's remote MCP server offers more tools for product search and checkout using PayPal for payments. These tools are for gift cards only for now, but more is coming soon.
++PayPal's remote MCP server offers more tools for product search and checkout using PayPal for payments. These tools are for gift cards only.
+ 
+ To use these tools in your MCP client, you provide an extra argument. For example, if you are using Claude, add a header parameter, as shown in the following example.
+ 
+--- raw/paypal-new/get-started-2026-07-15.md
++++ raw/paypal-new/get-started-2026-12-26.md
+@@ -1,6 +1,9 @@
++---
++title: Get started
++description: Double-click into our payment solutions and related offerings.
++---
++
+ # Get started (/get-started)
+-
+-Double-click into our payment solutions and related offerings.
+ 
+ 
+ 
+@@ -8,37 +11,29 @@
+ 
+ Add PayPal Checkout to your integration so customers can pay using any funding source linked to their PayPal account - including PayPal balance, bank accounts, cards, and Pay Later options.
+ 
+-{/*[Take a look →](/accept-paypal/)*/}
++ 
+ 
+ ***
+ 
+ ## Payments [#payments]
+ 
+-{/*<Card title="PayPal" href="/accept-paypal/">
+-    Add PayPal payments to a digital store so customers can pay using any funding source linked to their PayPal account.
+-  </Card>*/}
++ 
+ 
+-{/* <Card title="Links and buttons" href="/low-code-no-code/">
+-    Skip the integration and use payment links and buttons to accept PayPal payments anywhere.
+-  </Card> */}
++ 
+ 
+ ### [Pay Later](/pay-later/overview/)
+ 
+ Add Pay Later to a PayPal Checkout so a merchant can get paid right away while a customer can pay over time.
+ 
+-{/* <Card title="Cards" href="/accept-debit-credit-cards/">
+-    Provide more versatility in a payment flow by adding the ability to accept credit and debit card payments with Expanded Checkout.
+-  </Card> */}
++ 
+ 
+ ### [APMs](/payment-methods/)
+ 
+ Add regional payment methods through partnerships with PayPal to extend a merchant's global reach.
+ 
+-{/* <Card title="Save payment methods" href="/save-payment-methods/">
+-    Add customer information vaulting capabilities to a digital store by integrating Save PayPal, Venmo, Cards or tokens.
+-  </Card> */}
++ 
+ 
+-### [In-person](https://www.paypal.com/us/business/pos-system)
++### [In-person](https://www.paypal.com/business/pos-system)
+ 
+ Choose from 3 point-of-sale systems to accept payments in a physical location, by connecting a terminal to PayPal's servers.
+ 
+@@ -58,9 +53,7 @@
+ 
+ Integrate subscriptions to an existing PayPal Checkout to offer recurring billing to customers at regular intervals.
+ 
+-{/* <Card title="Agentic commerce services" href="/agentic-commerce-services/">
+-    Accept AI shopping assistant payments through 2 commerce protocols or surface a merchant's product catalog via Store Sync.
+-  </Card> */}
++ 
+ 
+ ### [Payouts](/payouts/)
+ 
+@@ -78,22 +71,14 @@
+ 
+ ## Resources [#resources]
+ 
+-{/* <Card title="SDKs" href="/sdk/">
+-    Accept PayPal, Venmo, Google Pay, Apple Pay, Fastlane and credit and debit cards using our new SDK faster and more secure than before.
+-  </Card> */}
++ 
+ 
+ ### [APIs](/api/)
+ 
+ Use our REST APIs, authenticate with OAuth 2.0 access tokens, and return HTTP response codes and JSON responses.
+ 
+-{/* <Card title="Tools and testing" href="/tools-and-testing/">
+-    Run tests in our sandbox, use AI tools to connect with LLMs, generate credit card numbers, and more with our toolset.
+-  </Card> */}
++ 
+ 
+ ### [Upgrade old integrations](/upgrade/)
+ 
+ Identify a legacy or deprecated integration and follow guidance to upgrade to a newer and better PayPal product.
+-
+-{/* <Card title="AI-assisted migration (MAIA)" href="/upgrade/maia/">
+-    Work with MAIA to upgrade an older PayPal integration easily to a newer PayPal product, with minimal disruptions.
+-  </Card> */}
+--- raw/paypal-new/platforms/checkout-2026-07-15.md
++++ raw/paypal-new/platforms/checkout-2026-12-26.md
+@@ -1,28 +1,31 @@
++---
++title: Integrate a multiparty checkout solution
++description: Compare the standard payments and Advanced Credit and Debit Card
++  Payments integrations to choose the right checkout solution for your platform.
++---
++
+ # Integrate a multiparty checkout solution (/platforms/checkout)
+ 
+ 
+ 
+-Integrate online payments using the PayPal JavaScript SDK. The JavaScript SDK displays relevant, PayPal-supported payment methods on your page.
++Integrate online payments with the JavaScript SDK, which shows relevant, PayPal-supported payment methods on your page.
+ 
+ There are two integration options:
+ 
+-* Standard payments - Set up online payment buttons quickly with Checkout.
+-* Advanced credit and debit card payments - Set up online payment buttons that include your business branding for the credit and debit card fields.
++* Standard payments: Set up online payment buttons quickly with PayPal Checkout.
++* Advanced Credit and Debit Card Payments: Set up online payment buttons that include your business branding for the credit and debit card fields.
+ 
+-## Overview [#overview]
++## Compare integration options [#compare-integration-options]
+ 
+-Compare the features of our standard payments integration and customized card field integration.
++Compare the features of the standard payments integration and the Advanced Credit and Debit Card Payments integration.
+ 
+-\|  | [Standard payments](/platforms/checkout/standard) | [Advanced credit and debit card payments](/platforms/checkout/advanced) |
+-
+-|                              | [Standard payments](/platforms/checkout/standard)                                                                                                                               | [Advanced credit and debit card payments](/platforms/checkout/advanced)               |
+-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+-| **Benefits**                 | Quick, basic, easy payment buttons                                                                                                                                              | Customization for card fields                                                         |
+-| **Transaction types**        | One-time sale                                                                                                                                                                   | One-time sale, authorize and capture, voids, and refunds                              |
+-| **Integration type**         | Client-side and server-side                                                                                                                                                     | Client-side and server-side                                                           |
+-| **Payment methods**          | PayPalVenmoAlternative payment methodsBasic card processing                  > **Note:** &#x2A;*Availability:** See where [payment methods are available](/platforms/checkout). | PayPalVenmoAlternative payment methodsAdvanced card processing                        |
+-| **Card form fields**         | PayPal user experience                                                                                                                                                          | Custom user experience                                                                |
+-| **Vetting and underwriting** | Not required                                                                                                                                                                    | Required                                                                              |
+-| **Seller protection**        | For PayPal and basic card transactions                                                                                                                                          | For PayPal transactions only                                                          |
+-| **Risk management**          | Handled by PayPal                                                                                                                                                               | Customizable fraud tools with [Simility](https://www.paypal.com/business/manage-risk) |
+-| **Risk management**          | Handled by PayPal                                                                                                                                                               | Customizable fraud tools with [Simility](https://www.paypal.com/business/manage-risk) |
++| Feature                      | [Standard payments](/platforms/checkout/standard)                                                                                                        | [Advanced Credit and Debit Card Payments](/platforms/checkout/advanced)               |
++| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
++| **Benefits**                 | Quick setup with basic payment buttons                                                                                                                   | Customization for card fields                                                         |
++| **Transaction types**        | One-time sale                                                                                                                                            | One-time sale, authorize and capture, voids, and refunds                              |
++| **Integration type**         | Client-side and server-side                                                                                                                              | Client-side and server-side                                                           |
++| **Payment methods**          | PayPalVenmoAlternative payment methodsBasic card processing                  > **Note:** See where [payment methods are available](/platforms/checkout). | PayPalVenmoAlternative payment methodsAdvanced card processing                        |
++| **Card form fields**         | PayPal user experience                                                                                                                                   | Custom user experience                                                                |
++| **Vetting and underwriting** | Not required                                                                                                                                             | Required                                                                              |
++| **Seller protection**        | For PayPal and basic card transactions                                                                                                                   | For PayPal transactions only                                                          |
++| **Risk management**          | PayPal handles risk management                                                                                                                           | Customizable fraud tools with [Simility](https://www.paypal.com/business/manage-risk) |
+--- raw/paypal-new/platforms/create-account-2026-07-15.md
++++ raw/paypal-new/platforms/create-account-2026-12-26.md
+@@ -1,24 +1,30 @@
++---
++title: Configure your sandbox and live accounts
++description: Create sandbox and live accounts, get your API credentials, and
++  exchange them for an access token.
++---
++
+ # Configure your sandbox and live accounts (/platforms/create-account)
+ 
+ 
+ 
+-Use a sandbox account to test purchases before going live in your live account. For example, when you initiate a purchase through a sandbox account, PayPal creates a test purchase that simulates a purchase in the live environment.
++Test purchases in a sandbox account before you go live. When you start a purchase in a sandbox account, PayPal creates a test purchase that simulates a purchase in the live environment.
+ 
+-> **Info:** **Note:** [Fill out this form](/platforms/get-started) to be an approved partner. You need to be an approved partner to go live. Calls to the PayPal Complete Payments Platform APIs without approval will return a 401 Unauthorized HTTP status code. You can call and test the PayPal Complete Payments Platform APIs with your sandbox credentials before you are approved.
++> **Info:** **Note:** Complete the [platform information form](/platforms/overview#tell-us-about-your-platform) to become an approved partner. You need approval to go live. Calls to the PayPal Complete Payments platform APIs without approval return a `401 Unauthorized` HTTP status code. You can call and test the PayPal Complete Payments platform APIs with your sandbox credentials before you are approved.
+ 
+ ## Create your sandbox API caller account [#create-your-sandbox-api-caller-account]
+ 
+-Log in to your [developer dashboard](/dashboard/) to create your platform REST app. A sandbox account is generated after you create your app. You can use an existing PayPal account or create a new PayPal account specifically for this PayPal Complete Payments Platform integration. Use your personal sandbox account to simulate a buyer making a payment and use your business sandbox account to simulate a seller receiving payment.
++Log into your [developer dashboard](/dashboard/) to create your platform REST app. PayPal generates a sandbox account after you create your app. You can use an existing PayPal account or create a PayPal account for this PayPal Complete Payments integration. Use your personal sandbox account to simulate a buyer paying and your business sandbox account to simulate a seller receiving payment.
+ 
+ ## Create a platform REST app in your sandbox account [#create-a-platform-rest-app-in-your-sandbox-account]
+ 
+ 1. From your developer dashboard, select **Apps & Credentials**.
+ 2. Select **Create App**.
+-3. Under **Type**, select **Platform**. A sandbox account named Platform Partner App is automatically created with the recommended platform settings.
++3. Under **Type**, select **Platform**. PayPal automatically creates a sandbox account named Platform Partner App with the recommended platform settings.
+ 
+-   > **Note:** **Note**: For Embedded integration, select **Merchant**. This allows you to choose your API caller account during setup.
++   > **Note:** **Note**: For embedded integration, select **Merchant** to choose your API caller account during setup.
+ 
+-After the app is created, you can select which features you'd like to have enabled for testing under Sandbox App Settings. Some settings are automatically selected, but you can turn on other options for your use case.
++After you create the app, select the features to enable for testing under Sandbox App Settings. PayPal selects some settings automatically, and you can turn on other options for your use case.
+ 
+ ## Get your sandbox API credentials [#get-your-sandbox-api-credentials]
+ 
+@@ -26,37 +32,36 @@
+ 2. Under **Account Name**, find the personal or business sandbox account you want to test with.
+ 3. Select the &#x2A;*(…)** button on the side > **View/Edit Account** > **API Credentials**.
+ 4. Under **REST API apps**, select the name of the app you are using.
+-5. The client ID and client secret is at the top.
++5. The client ID and client secret are at the top.
+ 
+-> **Note:** **Note**: After retrieving your sandbox Client ID, share it with your PayPal
+-> account manager to configure your sandbox environment and enable testing.
++> **Note:** **Note**: After you retrieve your sandbox client ID, share it with your PayPal account manager to configure your sandbox environment so you can test.
+ 
+-## Log in to your sandbox account [#log-in-to-your-sandbox-account]
++## Log into your sandbox account [#log-into-your-sandbox-account]
+ 
+-Log in to your sandbox to test the result of API calls. To get an email ID and password for a sandbox account:
++Log into your sandbox to test the results of API calls. To get an email ID and password for a sandbox account:
+ 
+ 1. From your developer dashboard, select **Testing Tools** > **Sandbox Accounts**.
+ 2. Under **Account Name**, find the personal or business sandbox account you want to test with.
+ 3. Select the &#x2A;*(…)** button on the side > **View/Edit Account**. Make note of your email ID and a system-generated password.
+-4. [Log in to your sandbox](https://www.sandbox.paypal.com/signin) with this email ID and password.
++4. [Log into your sandbox](https://www.sandbox.paypal.com/signin) with this email ID and password.
+ 
+ ## Create your live API caller account [#create-your-live-api-caller-account]
+ 
+-Use the live account when you are done testing on sandbox and want to go live with your integration. You must be an approved partner to go live. [Fill out this form](/platforms/get-started) to be an approved partner and a PayPal representative will contact you for your approval. When you are ready to go live, you'll need to reach out to your representative and configure the live account together.
++Use the live account to go live after you finish testing in the sandbox. You must be an approved partner to go live. Complete the platform information form to become an approved partner. A PayPal representative contacts you for your approval. When you are ready to go live, contact your representative to configure the live account together.
+ 
+ ## Know before you set up your live account [#know-before-you-set-up-your-live-account]
+ 
+-* You'll need a PayPal business account. If you have a personal account, contact a PayPal representative to upgrade your account to a business account when you go live.
+-* How the money is settled will change when the live account is configured. The live account will no longer contain a PayPal balance. We recommend using a new account that is not being used for any other transactions.
+-* If you want to take a platform fee from your sellers, link and confirm your bank account to your PayPal account in the [**Money, banks, and cards**](https://www.paypal.com/businessmanage/account/money) page.
+-* If you use the platform fee feature, your live account can only be used to transact the fee to your linked bank account from sellers. The balance of your partner account should remain empty. If you plan to transact with this account as a seller or collect payments directly from buyers, make another account to avoid having the payment automatically transferred to your linked bank account.
++* You need a PayPal Business account. If you have a personal account, contact a PayPal representative to upgrade it to a business account when you go live.
++* Settlement changes when you configure the live account. The live account no longer contains a PayPal balance. PayPal recommends using a new account that no other transactions use.
++* To take a platform fee from your sellers, link and confirm your bank account to your PayPal account on the [**Money, banks, and cards**](https://www.paypal.com/businessmanage/account/money) page.
++* If you use the platform fee feature, use your live account only to receive platform fees from sellers in your linked bank account. Keep the balance of your partner account empty. If you plan to transact with this account as a seller or collect payments directly from buyers, create another account. Otherwise, PayPal automatically transfers the payment to your linked bank account.
+ 
+ ## Create a live account [#create-a-live-account]
+ 
+-1. If not done already, get a PayPal business account. For more information about business accounts, see [**Open a business account online**](https://www.paypal.com/us/business/open-business-account).
+-2. When you have created your account, go to your inbox and look for our email to confirm your email address.
++1. If you don't already have one, get a PayPal Business account. For more information about business accounts, see [**Open a business account online**](https://www.paypal.com/business/open-business-account).
++2. After you create your account, open the confirmation email from PayPal in your inbox and confirm your email address.
+ 
+-> **Note:** **Note**: After retrieving your live Client ID (from **Apps & Credentials**), share it with your PayPal account manager to configure your production environment and enable live transactions.
++> **Note:** **Note**: After you retrieve your live client ID from **Apps & Credentials**, share it with your PayPal account manager to configure your live environment so you can process live transactions.
+ 
+ ## Exchange your API credentials for an access token [#exchange-your-api-credentials-for-an-access-token]
+ 
+@@ -64,7 +69,7 @@
+ 
+ The following sections explain how to get your access token using cURL or Postman.
+ 
+-> **Info:** **Note:** If you're using the platform fee feature, you'll need to pass the permissions scope as part of the Partner Referral API when your sellers onboard to avoid your sellers having to onboard again. Our team will also need to configure this feature on your account.
++> **Info:** **Note:** If you use the platform fee feature, pass the permissions scope in your Partner Referrals API request when your sellers onboard, so sellers don't have to onboard again. PayPal also needs to configure this feature on your account.
+ 
+ ## cURL [#curl]
+ 
+@@ -77,7 +82,7 @@
+ curl -v POST https://api-m.sandbox.paypal.com/v1/oauth2/token  -u "CLIENT_ID:CLIENT_SECRET"  -H "Content-Type: application/x-www-form-urlencoded"  -d "grant_type=client_credentials"
+ ```
+ 
+-To import the cURL command above to Postman:
++To import this cURL command into Postman:
+ 
+ 1. Open Postman and go to **Import** > **Raw text**.
+ 2. Paste the cURL command into the text field.
+@@ -85,9 +90,9 @@
+    * Change `CLIENT_SECRET` to your client secret.
+ 3. Select **Continue** > **Import** > **Send**.
+ 
+-## Step result [#step-result]
++## Access token response [#access-token-response]
+ 
+-PayPal returns an access token and the number of seconds the access token is valid. When you make calls to a REST API, include the access token in the Authorization header with the designation as `Bearer`. Reuse the access token until it expires.
++PayPal returns an access token and the number of seconds that the token is valid. When you call a REST API, include the access token in the `Authorization` header with the `Bearer` designation. Reuse the access token until it expires.
+ 
+ When your token expires, call the `v1/oauth2/token` method again to request a new token.
+ 
+@@ -106,28 +111,28 @@
+ 
+ ## Credential reference [#credential-reference]
+ 
+-The following credentials are used in integrating and testing REST APIs. The steps are the same for both sandbox and live. Make sure to toggle to the right environment that you are working in.
++Use the following credentials to integrate and test REST APIs. The steps are the same for sandbox and live. Make sure to toggle to the environment you are working in.
+ 
+-## Client ID (sandbox and live) [#client-id-sandbox-and-live]
++### Client ID (sandbox and live) [#client-id-sandbox-and-live]
+ 
+-Used to generate the access token required to make PayPal API calls in sandbox and live.
++Use the client ID to generate the access token that PayPal API calls require in sandbox and live.
+ 
+-To find it:
++To find your client ID:
+ 
+ 1. From your developer dashboard, select **Apps & Credentials**.
+ 2. Select the app you are using. Your client ID is at the top.
+ 
+-## BN code [#bn-code]
++### BN code [#bn-code]
+ 
+-Identifies the caller as a PayPal partner. To receive revenue attribution, specify a unique build notation (BN) code. BN codes provide tracking on all transactions that originate or are associated with a particular partner. Required for PayPal reporting. See [PayPal-Partner-Attribution-Id](/api/rest/requests/#paypal-partner-attribution-id) for more information.
++The build notation (BN) code identifies the caller as a PayPal partner. To receive revenue attribution, specify a unique BN code. BN codes track all transactions that originate from or are associated with a partner. PayPal reporting requires a BN code. For more information, see [`PayPal-Partner-Attribution-Id`](/api/rest/requests/#paypal-partner-attribution-id).
+ 
+-To find it:
++To find your BN code:
+ 
+ 1. From your developer dashboard, select **Apps & Credentials**.
+ 2. Select the app you are using.
+ 3. Under **App Settings**, scroll down to **Reports**. Your BN code is on the last line of Reports.
+ 
+-## Partner-merchant-id [#partner-merchant-id]
++### `Partner-merchant-id` [#partner-merchant-id]
+ 
+ The partner merchant ID, or payer ID, is the account ID assigned to every PayPal account. The account ID is a unique identifier and doesn't change over the life of the PayPal account. Partners and sellers need their own PayPal accounts, and every account has its own account ID.
+ 
+@@ -135,12 +140,12 @@
+ 
+ 1. From your developer dashboard, select **Testing Tools** > **Sandbox Accounts**.
+ 2. Under **Account Name**, find your account.
+-3. Click on the account name and scroll down to **Account Info** to see the account ID.
++3. Select the account name and scroll down to **Account Info** to see the account ID.
+ 
+ ## Next steps [#next-steps]
+ 
+-Add more payment methods
++Add more payment methods to your integration.
+ 
+-> **Info:** Accept Payments
+->
+-> Choose your payment method.
++### [Accept payments](/platforms/get-started)
++
++Choose your payment method.
+--- raw/paypal-new/platforms/disputes/choose-integration-option-2026-07-15.md
++++ raw/paypal-new/platforms/disputes/choose-integration-option-2026-12-26.md
+@@ -1,6 +1,15 @@
++---
++title: Choose integration option
++description: Compare the Resolution Center and Disputes API to choose how to
++  manage PayPal disputes for your business.
++badges:
++  - type: neutral
++    text: Disputes API
++  - type: neutral
++    text: Resolution Center
++---
++
+ # Choose integration option (/platforms/disputes/choose-integration-option)
+-
+-Compare the Resolution Center and Disputes API to choose how to manage PayPal disputes for your business.
+ 
+ 
+ 
+@@ -8,7 +17,7 @@
+ 
+ ### [Resolution Center](/platforms/disputes/handle-disputes/use-resolution-center)
+ 
+-A web-based tool in your PayPal business account dashboard that lets you view, respond, and resolve disputes.
++A web-based tool in your PayPal Business account dashboard that lets you view, respond, and resolve disputes.
+ 
+ ### [Disputes API](/platforms/disputes/handle-disputes/use-disputes-api)
+ 
+@@ -17,5 +26,5 @@
+ |                       | Resolution Center                                                                                                                                                                                     | Disputes API                                                                                                                                                                   |
+ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+ | **Who should use it** | Best for businesses handling a small volume of disputes or those who want a no-code solution without technical integration needs.                                                                     | Best for businesses handling a high volume of disputes or those who want to automate dispute handling. This works well for businesses with developers and technical expertise. |
+-| **How it works**      | You log into your PayPal business account, go to the Resolution Center, and manage disputes manually. You can communicate with buyers, provide supporting evidence, issue refunds, or escalate cases. | You integrate PayPal's Disputes API into your system to programmatically manage disputes.                                                                                      |
++| **How it works**      | You log into your PayPal Business account, go to the Resolution Center, and manage disputes manually. You can communicate with buyers, provide supporting evidence, issue refunds, or escalate cases. | You integrate PayPal's Disputes API into your system to programmatically manage disputes.                                                                                      |
+ | **Key benefits**      | No development effort requiredEasy to use with faster rolloutIntuitive dashboard                                                                                                                      | Enables automation at scaleStreamlines workflows for faster resolutionSeamless integration with your internal tools and systems                                                |
+--- raw/paypal-new/platforms/troubleshoot-2026-07-15.md
++++ raw/paypal-new/platforms/troubleshoot-2026-12-26.md
+@@ -1,149 +1,170 @@
+-# Troubleshoot (/platforms/troubleshoot)
++---
++title: Troubleshoot PayPal Complete Payments integrations
++description: Resolve common integration and live account issues. Contact your
++  PayPal representative for support during testing and the first 30 days after
++  going live.
++badges:
++  - type: neutral
++    text: JavaScript SDK v5
++  - type: success
++    text: ADVANCED
++---
++
++# Troubleshoot PayPal Complete Payments integrations (/platforms/troubleshoot)
+ 
+ 
+ 
+-These are some of the common issues and questions that partners have when integrating.
++Find solutions to common issues partners encounter when they integrate PayPal Complete Payments (PPCP).
+ 
+ ## Integration issues [#integration-issues]
+ 
+-**Getting a TRANSACTION\_REFUSED error when calling the Authorize Order API to get an Authorization ID after a buyer should have been redirected to the PayPal checkout**
++Use the following solutions to resolve issues that occur while you build and test your integration.
+ 
+-Your seller needs to grant you permission. No `intent = auth` until after seller onboards.
++### `TRANSACTION_REFUSED`: Seller onboarding is incomplete [#transaction_refused-seller-onboarding-is-incomplete]
+ 
+-**Getting a "Something went wrong" when calling the Partner Referrals API**
++To authorize an order with `intent=auth`, the seller needs to complete onboarding and grant your app permission.
+ 
+-There is too much information in the body of the third-party details in the Partner Referrals. If you have more than 10 values in the body, remove some values from the body to bypass the "something went wrong" error.
++### The Partner Referrals API returns "Something went wrong" [#the-partner-referrals-api-returns-something-went-wrong]
+ 
+-**Getting the error NOT\_AUTHORIZED when calling the Orders V2 API and the capture**
++The `third_party_details` body in the Partner Referrals API has a 10-value limit. Remove values until the object contains 10 or fewer.
+ 
+-When the error "NOT\_AUTHORIZED" is received, this indicates that the PayPal-Auth-Assertion header is missing. The JSON web token will need to be added to reconstruct and fix this issue. Sometimes this error happens when a partner is trying to issue a refund in sandbox.
++### `NOT_AUTHORIZED` returns from the Orders v2 API [#not_authorized-returns-from-the-orders-v2-api]
+ 
+-**To construct a JSON web token:**
++The `NOT_AUTHORIZED` error indicates that the `PayPal-Auth-Assertion` header is missing. Add a JSON Web Token (JWT) to the header.
+ 
+-While you can use either a signed or unsigned (unsecured) JSON web token, PayPal recommends using the unsigned JSON web token for simplicity because the information you pass with the JSON web token is not sensitive data.
++This error can also occur when a partner issues a refund in the sandbox.
+ 
+-**The JSON web token consists of three parts:**
++#### Construct a JWT [#construct-a-jwt]
+ 
+-1. **Header:** Identifies the algorithm that generated the signature. PayPal recommends an unsigned JSON web token, so pass an algorithm of `none` for the header.
++You can use a signed or unsigned JWT. PayPal recommends an unsigned JWT for simplicity, because the information you pass in the JWT is not sensitive data.
+ 
+-2. **Payload:** Defines a set of claims, or statements, about an entity. In the case of the PayPal-Auth-Assertion header, the entity is typically the seller. The payload can contain iss, which identifies the third-party calling the API, and one of the following to identify the seller for whom the call is made: email or `payer_id`.
++A JWT consists of three parts:
+ 
+-3. **Signature:** Validates the token and consists of the encoded header, the encoded payload, a secret, and the algorithm. Because PayPal recommends an unsigned JSON web token, pass an empty string for the signature.
++1. **Header:** Identifies the algorithm that generated the signature. Because PayPal recommends an unsigned JWT, pass `none` as the algorithm.
+ 
+-> **Note:** **Note:** Because a seller's email address can change, PayPal recommends using payer\_id to specify a seller.
++2. **Payload:** Defines a set of claims, or statements, about an entity. For the `PayPal-Auth-Assertion` header, the entity is the seller. The payload can contain `iss`, which identifies the third party that calls the API, and either `email` or `payer_id` to identify the seller that the call is for.
+ 
+-**Using the JavaScript SDK instead of the Orders v2 API. The JavaScript SDK does not have a header to add the BN Code (PayPal-Partner-Attribution-ID)**
++3. **Signature:** Validates the token and consists of the encoded header, the encoded payload, a secret, and the algorithm. Because PayPal recommends an unsigned JWT, pass an empty string for the signature.
+ 
+-Include the following script in the call to the Orders v2 API:
++> **Note:** **Note:** Because a seller's email address can change, PayPal recommends using `payer_id` to specify a seller.
+ 
+-<div className="pl-[1.625rem]" />
++### Add a BN code when using the JavaScript SDK [#add-a-bn-code-when-using-the-javascript-sdk]
++
++The JavaScript SDK has no header for the BN code (`PayPal-Partner-Attribution-Id`). Include the BN code with the `data-partner-attribution-id` attribute in the SDK script:
+ 
+ ```html lineNumbers
+-<scriptsrc="https://www.paypal.com/sdk/js?client-id=CLIENT_ID¤cy=USD"data-sdk-integration-source="button-factory"data-partner-attribution-id="BN_CODE"></script>
++<script src="https://www.paypal.com/sdk/js?client-id=CLIENT_ID&currency=USD" data-sdk-integration-source="button-factory" data-partner-attribution-id="BN_CODE"></script>
+ ```
+ 
+-**Using a live merchant ID in a sandbox testing environment and getting the USER\_BUSINESS\_ERROR**
++### `USER_BUSINESS_ERROR` or `NOT_AUTHORIZED` in sandbox [#user_business_error-or-not_authorized-in-sandbox]
+ 
+-This error can also appear with the `NOT_AUTHORIZED` error when mixing environments. The partner would need to adjust and check the merchant ID to ensure they are using one from the sandbox environment.
++These errors can occur when a sandbox request uses a live merchant ID. Use a merchant ID from the sandbox environment.
+ 
+-**Missing line-item details when doing the integration checklist**
++### Can't go live without line-item details [#cant-go-live-without-line-item-details]
+ 
+-This is required for compliance. Partners cannot go live without the information in the code snippet below. This snippet of code is passed within the body of the Orders v2 API call. It allows our compliance team to see the products being purchased or sold. They will use this to detect and confirm any violations of the Acceptable Use Policy.
+-
+-<div className="pl-[1.625rem]" />
++PayPal requires line-item details for compliance review. Include them in the body of your Orders v2 API request, as shown in the following code sample. PayPal's compliance team uses them to review products bought or sold for potential Acceptable Use Policy violations.
+ 
+ ```json lineNumbers
+-"application_context":{
+-"return_url":" http://localhost:5000/",
+-"cancel_url":" http://localhost:5000/",
+-"shipping_preference":"NO_SHIPPING"
+-},"intent":"CAPTURE","purchase_units":[{
+-"custom_id":"Up to 127 characters can go here!",
+-"payee":{
+-"merchant_id":"ABCD12345ABCD"
+-},
+-"soft_descriptor":"1234567890123456789012",
+-"items":[{
+-"name":"A good of unspecified category.",
+-"quantity":1,
+-"unit_amount":{
+-"currency_code":"USD",
+-"value":3.14
+-}
+-}],
+-"amount":{
+-"currency_code":"USD",
+-"value":3.14,
+-"breakdown":{
+-"item_total":{
+-"currency_code":"USD",
+-"value":3.14
+-}
+-}
+-}
+-}]
++{
++  "application_context": {
++    "return_url": "http://localhost:5000/",
++    "cancel_url": "http://localhost:5000/",
++    "shipping_preference": "NO_SHIPPING"
++  },
++  "intent": "CAPTURE",
++  "purchase_units": [
++    {
++      "custom_id": "Up to 127 characters can go here!",
++      "payee": {
++        "merchant_id": "ABCD12345ABCD"
++      },
++      "soft_descriptor": "1234567890123456789012",
++      "items": [
++        {
++          "name": "A good of unspecified category.",
++          "quantity": 1,
++          "unit_amount": {
++            "currency_code": "USD",
++            "value": 3.14
++          }
++        }
++      ],
++      "amount": {
++        "currency_code": "USD",
++        "value": 3.14,
++        "breakdown": {
++          "item_total": {
++            "currency_code": "USD",
++            "value": 3.14
++          }
++        }
++      }
++    }
++  ]
+ }
+ ```
+ 
+-**If `primary_email_confirmed` is false then display:**
++### Seller status messages [#seller-status-messages]
++
++Show the following messages based on the seller's status.
++
++If `primary_email_confirmed` is `false`, show this message:
+ 
+ "Attention: Please confirm your email address on [https://www.paypal.com/businessprofile/settings](https://www.paypal.com/businessprofile/settings) in order to receive payments! You currently cannot receive payments."
+ 
+-**If `payments_receivable` is false then display:**
++If `payments_receivable` is `false`, show this message:
+ 
+ "Attention: You currently cannot receive payments due to restriction on your PayPal account."
+ 
+-**When a seller disconnects, display this disclaimer:**
++When a seller disconnects, show this disclaimer:
+ 
+ "Disconnecting your PayPal account will prevent you from offering PayPal services and products on your website. Do you wish to continue?"
+ 
+ ## Live account issues [#live-account-issues]
+ 
+-**Webhook not received**
++Use the following solutions to resolve issues with your live account.
+ 
+-IP whitelisting
++### Webhook not received [#webhook-not-received]
+ 
+-Partner will whitelist the following PayPal's webhook server IP addresses:
+-
+-<div className="pl-[1.625rem]" />
++Allowlist the following PayPal webhook server IP addresses:
+ 
+ ```text lineNumbers
+ § 173.0.80.0/20 § 64.4.240.0/21 § 64.4.248.0/22 § 66.211.168.0/22 § 91.243.72.0/23
+ ```
+ 
+-**Payments not received or pending**
++### Payments not received or pending [#payments-not-received-or-pending]
+ 
+-Seller should ensure that they have verified their PayPal account.
++Sellers need to verify their PayPal account.
+ 
+-**Getting a rate-limiting error**
++### Requests are rate limited [#requests-are-rate-limited]
+ 
+-Email your Technical Account Manager (TAM) if you have this error or open a ticket with MTS. Include the IP address or IP ranges to be whitelisted in the email.
++Email your technical account manager (TAM) or open a ticket with merchant technical support (MTS). Include the IP addresses or IP ranges to allowlist in the email.
+ 
+ ## For additional questions [#for-additional-questions]
+ 
+-Reach out to your PayPal representative if you have additional questions. Your PayPal representative will support you from testing to 30 days after you go live.
++Contact your PayPal representative with additional questions. Your representative supports you from testing until 30 days after you go live.
+ 
+-After 30 days of going live, you'll need to contact the merchant technical support team if you have any issues. If you're not working with a PayPal representative on the integration, you'll need to fill out this form to be an approved partner. A PayPal representative will contact you shortly.
++After 30 days, contact MTS for any issues. If you're not working with a PayPal representative on the integration, complete the [platform information form](/platforms/overview#tell-us-about-your-platform) to become an approved partner. A PayPal representative contacts you shortly.
+ 
+-**Logging an MTS ticket**
++### Log an MTS ticket [#log-an-mts-ticket]
+ 
+-Log a Merchant Technical Support (MTS) ticket if you have additional questions.
++Log an MTS ticket if you have additional questions.
+ 
+-To submit a ticket to MTS, go to [https://www.paypal-support.com/](https://www.paypal-support.com/) and click on **Log in**.
++To submit a ticket to MTS, go to [PayPal Support](https://www.paypal-support.com/) and select **Log in**.
+ 
+-If you have not created an account after the date of October 23rd, 2018, see [Creating a merchant technical support account](https://www.paypal-support.com/s/login/SelfRegister?language=en_US).
++If you haven't created an account since October 23, 2018, see [Create a merchant technical support account](https://www.paypal-support.com/s/login/SelfRegister?language=en_US).
+ 
+-PayPal has a new Technical Support System. We require you to create a new account to be able to submit support requests or queries. Any account created for the prior system is not ported to the new system, so a new account must be created to log support requests. Go to [PayPal Support](https://www.paypal-support.com/s/?language=en_US) to create your account.
++PayPal's technical support system requires a separate account to submit support requests or questions. Accounts created for the previous system don't carry over, so create a new account to log support requests. Go to [PayPal Support](https://www.paypal-support.com/s/?language=en_US) to create your account.
+ 
+-For organizations that permit group ownership of a login and password, we suggest that you maintain one shared login to the system if permitted by your organization. If not, create an account for each person. The email address should be externally available so you can connect it to a distribution list. The phone number entered could be your on-call phone number or first point of contact number.
++If your organization permits shared logins, PayPal suggests one shared login to the system. Otherwise, create an account for each person. Use an email address that is externally available so you can connect it to a distribution list. Enter your on-call phone number or first point of contact number.
+ 
+ If you have an account, fill in the form with these steps:
+ 
+ 1. Select **Log in** at the top right corner of the page.
+ 
+-2. There are two options: **Login with PayPal** or **Merchant Technical Support Login**. Use the **Merchant Technical Support** option. During account creation, if you are permitted by your organization, you can share the login with multiple people in your organization to log support requests.
++2. There are two options: **Login with PayPal** or **Merchant Technical Support Login**. Use the **Merchant Technical Support** option. During account creation, if your organization permits it, you can share the login with multiple people in your organization to log support requests.
+ 
+-3. Once you log in you will see the following:
++3. After you log in, you see the following:
+ 
+    * Select **Contact Us** to log a ticket.
+ 
+@@ -153,34 +174,20 @@
+ 
+    * 1 completed sale using a billing agreement ID. This is mandatory if you're using billing agreements.
+ 
+-Complete the fields as follows:
++Complete the fields in the following table.
+ 
+-* **Product selector:** Select PayPal.
++> **Warning:** **Important:** To get priority support, include the primary email address associated with your seller account in the form when you create the issue. An incorrect email address affects how PayPal's system prioritizes the ticket. If more than one account is affected, use the email address of the most significant account to get the highest priority.
+ 
+-* **Email address:** Use the primary email address associated with the PayPal account.
+-
+-> **Warning:** Important: To ensure a priority level of support you must include the primary email address associated with your seller account in the form when creating the issue. Entering an incorrect email will affect how our system prioritizes the ticket. If you have more than one account impacted, please use the email address of the most significant account to ensure highest prioritization.
+-
+-* **Subject & Description**: The issue subject & description. Enter the details of the issue or request. Provide as much information as possible, including the research you have conducted to mitigate the issue.
+-
+-* **Percentage of transactions impacted**: Select an accurate % of transactions impacted. If you have used the primary email for the account in the email address field, the percentage of transactions impacted will not lower the priority of the issue.
+-
+-* **Urgency of the request**: Select an accurate level of urgency. If you have used the primary email for the account in the email address field, the urgency of the request will not lower the priority of the issue.
+-
+-* **Product you are contacting us about**: Select from the drop-down menu. Note that **Express Checkout** is the same as PayPal checkout.
+-
+-* **Environment**: Select **Production** (live) or **Sandbox**.
+-
+-* **Shopping Cart**: Indicate whether your integration is through a shopping cart or not.
+-
+-* **Case Collaborators**: Enter your Enterprise Account Manager and Technical Account Manager's email addresses, separated by a semi-colon, to notify them about the issue.
+-
+-* **Technical Support Identifiers**: You can provide log data here or in the description field. Do not send any API password information.
+-
+-* **Upload Attachments**: Attachments such as screenshots or source code can be added here.
+-
+-**Creating a merchant technical support account**
+-
+-PayPal has a new Technical Support System. We require you to create a new account to be able to submit support requests or queries. Any account created for the prior system is not ported to the new system, so a new account must be created to log support requests. Go to **PayPal Support** to create your account.
+-
+-For organizations that permit group ownership of a login and password, we suggest that you maintain one shared login to the system if permitted by your organization. If not, create an account for each person. The email address should be externally available so you can connect it to a distribution list. The phone number entered could be your on-call phone number or first point of contact number.
++| Field                               | What to enter                                                                                                                                                                                |
++| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| Product selector                    | Select PayPal.                                                                                                                                                                               |
++| Email address                       | Use the primary email address associated with the PayPal account.                                                                                                                            |
++| Subject & Description               | Enter the details of the issue or request. Provide as much information as possible, including the research you have done to resolve the issue.                                               |
++| Percentage of transactions impacted | Select the percentage of transactions that the issue affects. If you enter the primary email for the account in the email address field, this value doesn't lower the priority of the issue. |
++| Urgency of the request              | Select the level of urgency. If you enter the primary email for the account in the email address field, this value doesn't lower the priority of the issue.                                  |
++| Product you are contacting us about | Select from the drop-down menu. **Express Checkout** is the same as PayPal Checkout.                                                                                                         |
++| Environment                         | Select **Production** (live) or **Sandbox**.                                                                                                                                                 |
++| Shopping Cart                       | Indicate whether your integration uses a shopping cart.                                                                                                                                      |
++| Case Collaborators                  | Enter the email addresses of your enterprise account manager and technical account manager, separated by a semicolon, to notify them about the issue.                                        |
++| Technical Support Identifiers       | Provide log data here or in the description field. Don't send any API password information.                                                                                                  |
++| Upload Attachments                  | Add attachments, such as screenshots or source code.                                                                                                                                         |
