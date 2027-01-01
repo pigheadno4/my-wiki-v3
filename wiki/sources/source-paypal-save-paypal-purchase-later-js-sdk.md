@@ -118,5 +118,5 @@ Note: `merchant-id` query param included in this guide (not shown in cards purch
 
 - [[paypal-vault]] — Vault concept: setup token → payment token flow
 - [[source-paypal-save-cards-purchase-later-js-sdk]] — Cards purchase-later JS SDK (CardFields equivalent)
-- [[source-paypal-save-paypal-js-sdk]] — PayPal during-purchase JS SDK (uses Orders API instead)
+- [[source-paypal-save-payment-methods#JS SDK — Save PayPal Wallet during purchase|Save PayPal Wallet during purchase]] — JavaScript SDK and Orders API flow
 - [[source-paypal-save-payment-methods]] — Save payment methods overview

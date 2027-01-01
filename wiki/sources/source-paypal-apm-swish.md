@@ -26,8 +26,11 @@ Last updated: 2026-04-07
 | Payment type | **Push** (like Apple Pay/Google Pay — not bank redirect) |
 | Minimum | 0.01 SEK |
 | Maximum | **999,999,999,999.99 SEK** (largest of all APMs) |
-| Refunds | Full/partial, **up to 13 months** (longest of all APMs) |
+| Refunds | Full/partial, **up to 13 months** |
 | Settlement | Instant, auto-capture |
+
+> [!warning] Contradiction · Refund comparisons, January 1, 2027
+> The earlier summary ranked this method first across all PayPal APMs. The guide gives Swish a refund window of 13 months. The [[source-paypal-portal-zip-manage-refunds|limited-release Zip guide]] specifies no refund time limit.
 
 ## Two Buyer Flows
 
@@ -46,7 +49,7 @@ Both patterns support QR code and mobile app switch flows.
 ## Key Distinctions vs Other APMs
 
 - **Push payment** (not bank redirect) — immediate settlement
-- **Longest refund window**: 13 months (vs Trustly's 365 days for bank redirects)
+- The Swish guide allows refunds up to 13 months. The [[source-paypal-apm-trustly|Trustly guide]] lists 365 days.
 - **Largest max amount**: ~1 trillion SEK
 - **Merchant-hosted pattern**: `qr_details.qr_image` field — not seen in any other APM
 

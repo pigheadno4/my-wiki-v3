@@ -413,8 +413,9 @@ FR, DE, ES, IT all use EUR. Caching `createInstance` per locale means 4 separate
 
 - [[source-npm-react-paypal-js-v9]] — v9.x npm README with PayPalProvider, hooks, SSR
 - [[source-paypal-react-paypal-js-readme]] — v8.x npm README with PayPalScriptProvider, resetOptions
-- [[source-paypal-js-sdk-v6-setup]] — JS SDK v6 setup: createInstance, findEligibleMethods
-- [[source-paypal-js-sdk-v5-to-v6-upgrade]] — v5→v6 upgrade guide: script URL → runtime config
-- [[source-paypal-pay-later-upgrade-v6]] — Pay Later messaging v5→v6: paypal-message component, fetchContent, auto-bootstrap
-- [[source-paypal-pay-later-cross-border]] — Cross-border messaging: buyerCountry parameter, limited release
+- [[source-paypal-js-sdk-v6-setup|JavaScript SDK v6 setup]] — `createInstance` and `findEligibleMethods`
+  - [[paypal-js-sdk-v5-to-v6-upgrade-2025|v5 to v6 upgrade guide]] — moving configuration from the script URL to SDK initialization
+- [[source-paypal-pay-later|Pay Later messaging guides]]
+  - [[paypal-pay-later-upgrade-v6|Upgrade messaging to v6]] — `paypal-message`, `fetchContent` and `auto-bootstrap`
+  - [[paypal-pay-later-cross-border|Cross-border messaging]] — `buyerCountry` and limited-release approval
 - [[source-github-paypal-js-v6]] — GitHub paypal/paypal-js monorepo: SDK v6 + React v9 source code

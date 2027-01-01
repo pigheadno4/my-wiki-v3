@@ -27,6 +27,16 @@ This table covers selected methods. For integration and eligibility details, see
 | Multibanco | voucher | redirect | Portugal | No minimum; **no refunds** |
 | Pay upon Invoice | deferred | direct | Germany | 5 EUR min; pay after delivery |
 
+## Limited-release installment methods
+
+The January 1, 2027 guides describe separate integrations through PayPal. Confirm account access for each method. For capture failures the [[source-paypal-portal-klarna-track-payment-status|Klarna]] and [[source-paypal-portal-zip-track-payment-status|Zip]] guides list `PAYMENT.CAPTURE.DENIED`. The [[source-paypal-portal-afterpay-orders-api|Afterpay guide]] uses `PAYMENT.CAPTURE.DECLINED`.
+
+- [[paypal-klarna|Klarna]] — The buyer chooses a Klarna payment option. Both authorization flows leave a separate capture step. [[source-paypal-portal-klarna-overview|Overview]]
+- [[paypal-afterpay|Afterpay]] — Use `CAPTURE` intent. PayPal captures on approval, with the capture webhook providing the result. [[source-paypal-portal-afterpay|Overview]]
+- [[paypal-zip|Zip]] — PayPal captures the full payment on approval. Settlement to the merchant’s PayPal account can take three business days. [[source-paypal-portal-zip-overview|Overview]]
+
+Refund periods also differ. The [[source-paypal-portal-klarna-overview|Klarna guide]] allows up to 365 days. The [[source-paypal-portal-afterpay|Afterpay guide]] allows 120 days from capture. The [[source-paypal-portal-zip-manage-refunds|Zip guide]] states no time limit after capture.
+
 ## Payment Flow Types
 
 - **Direct** — The buyer selects the method at checkout without a redirect. For Pay Upon Invoice, checkout can finish before capture is confirmed. The buyer pays Ratepay later by bank transfer.
@@ -98,7 +108,7 @@ The unchanged hook skips undefined values and merges selected values after the `
 
 - Sweden/SEK; **push payment** (not bank redirect); instant auto-capture
 - **0.01 SEK minimum, ~1 trillion SEK maximum** (largest of all APMs)
-- **Refunds up to 13 months** (longest of all APMs)
+- **Refunds up to 13 months** for [[source-paypal-apm-swish|Swish]]. The [[source-paypal-portal-zip-manage-refunds|Zip refund guide]] specifies no time limit for Zip.
 - Two buyer flows: QR code (desktop) + mobile app switch
 - **Two integration patterns** (unique to Swish): PayPal-hosted (redirect to `payer-action`) vs Merchant-hosted (display `qr_details.qr_image` on own page)
 - Orders API: requires `payer` object (email, name, phone) — unique among all APMs; supports both auto and manual capture; mobile app switch uses `swish://` URL scheme; seller protection eligible
@@ -236,6 +246,16 @@ The [[source-paypal-apm-subscribe-webhooks|earlier webhook subscription guide]] 
 > The December [[source-paypal-portal-blik-orders-api|BLIK Orders v2 guide]] uses `PAYMENT.CAPTURE.DECLINED`. The [[source-paypal-portal-pay-upon-invoice-integrate|Pay Upon Invoice integration guide]] uses `PAYMENT.CAPTURE.DENIED`. Check the method guide for the exact event names and fulfillment conditions.
 
 ## Sources
+
+### Limited-release payment methods · January 1, 2027
+
+- [[source-paypal-portal-klarna-overview]] — Klarna through PayPal covers deferred payment choices, merchant eligibility, capture and the refund window.
+- [[source-paypal-portal-klarna-track-payment-status]] — Klarna payment reconciliation uses verified capture webhooks and a fallback order lookup.
+- [[source-paypal-portal-afterpay]] — Afterpay covers UK and US installment payments, automatic capture and a 120-day refund window.
+- [[source-paypal-portal-afterpay-orders-api]] — Afterpay Orders v2 requires an invoice ID, automatic capture settings and verified, deduplicated webhooks.
+- [[source-paypal-portal-zip-overview]] — Zip through PayPal covers US and Australian buyers, capture on approval and T+3 settlement.
+- [[source-paypal-portal-zip-track-payment-status]] — Zip reconciliation distinguishes order completion, capture success and capture denial.
+- [[source-paypal-portal-zip-manage-refunds]] — Zip supports full and multiple partial refunds without a stated time limit and confirms each by webhook.
 
 ### December 2026 developer portal guides
 

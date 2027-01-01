@@ -1,0 +1,80 @@
+---
+title: Afterpay
+description: Learn how Afterpay installment payments work with PayPal, who takes
+  part, and how an order moves from checkout to capture.
+---
+
+# Afterpay (/limited-release/alternative-payment-methods/afterpay)
+
+
+
+Afterpay is a buy now, pay later payment method. Payers split a purchase into interest-free installments, and sellers receive the payment through PayPal. In the United Kingdom, Afterpay operates under the name ClearPay.
+
+Many payers hesitate to pay the full price of a larger purchase at checkout. Afterpay gives them a way to spread the cost. You add Afterpay as a payment option, and PayPal handles the order, the capture, and the refunds through the same APIs that you use for other payment methods.
+
+## Where Afterpay applies [#where-afterpay-applies]
+
+Afterpay applies to ecommerce payments that meet all of the following conditions:
+
+| Requirement      | Value                                       |
+| ---------------- | ------------------------------------------- |
+| Seller countries | United Kingdom (`GB`), United States (`US`) |
+| Payer countries  | United Kingdom (`GB`), United States (`US`) |
+| Currencies       | `GBP`, `USD`                                |
+| Payment intent   | `CAPTURE`                                   |
+| Payment flow     | Redirect                                    |
+| Vaulting         | none                                        |
+
+Afterpay is a push payment method. The payer approves each payment, and you can't pull money from the payer later. Because the payer can't save Afterpay to the vault, one-click checkout and saved payment methods aren't available.
+
+Qualified payers can choose a plan of 4 installments. Some payers can also choose to pay over 6 or 12 monthly installments. Afterpay decides which plans a payer can choose.
+
+## Who does what [#who-does-what]
+
+An Afterpay payment involves four parties. Each party has a separate job.
+
+| Party    | Role                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Payer    | Selects Afterpay at checkout and approves the payment in Afterpay.                                                                      |
+| Seller   | Offers Afterpay at checkout, creates the order, and fulfills it after PayPal confirms the capture.                                      |
+| PayPal   | Creates the order, sends the payer to Afterpay, captures the payment after approval, and sends webhooks. PayPal also processes refunds. |
+| Afterpay | Authenticates the payer, offers the installment plans, and records the payer's approval.                                                |
+
+## How an order moves through a payment [#how-an-order-moves-through-a-payment]
+
+An Afterpay order passes through states that you can read from the API and from webhooks.
+
+| State                 | What it means                                                                | How you see it                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Payer action required | PayPal created the order. The payer hasn't approved the payment in Afterpay. | The create order response returns the `PAYER_ACTION_REQUIRED` status and a `payer-action` link. |
+| Approved and captured | The payer approved the payment, and PayPal captured it.                      | The `PAYMENT.CAPTURE.COMPLETED` webhook. The capture has the `COMPLETED` status.                |
+| Declined              | The capture failed.                                                          | The `PAYMENT.CAPTURE.DECLINED` webhook. The capture has the `DECLINED` status.                  |
+
+Two rules hold for every Afterpay order:
+
+* PayPal captures the payment when the payer approves it. There is no separate authorize and capture step.
+* The webhook is the authoritative result. The payer approves in Afterpay, which can happen after they close your checkout page. Treat the return to your site as a hint only.
+
+<img src="https://www.paypalobjects.com/devdoc/img/docs/apm/unbranded-flow.svg" alt="The Afterpay payment process starts when a payer selects Afterpay on your checkout page. Your server creates an order with PayPal, and the payer approves the payment in Afterpay. The payer returns to your site, and PayPal sends a webhook that confirms the payment." />
+
+## Example: a 100 USD order [#example-a-100-usd-order]
+
+A payer in the United States adds items worth 100 `USD` to a cart and selects Afterpay at checkout. Your server creates an order with `payment_source.afterpay`, and PayPal returns the `PAYER_ACTION_REQUIRED` status. The payer approves the payment in Afterpay and returns to your site. PayPal captures 100 `USD` and sends the `PAYMENT.CAPTURE.COMPLETED` webhook. You fulfill the order after you receive the webhook.
+
+If the payer cancels in Afterpay, they return to your `cancel_url` and no capture occurs.
+
+## Refunds [#refunds]
+
+Afterpay supports full, partial, and multiple refunds within 120 days of the capture. Use the `refund` link in the capture to refund a payment.
+
+## Limitations [#limitations]
+
+* Orders use `GBP` or `USD` only.
+* Payers must be in the United Kingdom or the United States.
+* Afterpay doesn't support vaulting.
+* Progressive onboarding isn't supported. Onboard sellers before they accept payments.
+
+## What's next [#whats-next]
+
+* [Integrate Afterpay using the Orders v2 API](/limited-release/alternative-payment-methods/afterpay/orders-api): Create, redirect, and confirm a payment from your server.
+* [Integrate Afterpay using the JavaScript SDK](/limited-release/alternative-payment-methods/afterpay/js-sdk): Render the Afterpay button and payment field in your checkout page.

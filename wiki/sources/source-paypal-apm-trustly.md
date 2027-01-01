@@ -25,9 +25,12 @@ Last updated: 2025-05-09
 | Countries | AT, DE, DK, EE, ES, FI, GB, LT, LV, NL, NO, SE (12 countries) |
 | Currencies | **EUR, DKK, SEK, GBP, NOK** (5 currencies — most of any bank redirect APM) |
 | Minimum | 0.01 EUR (or equivalent) |
-| Refunds | **Up to 365 days** (longest of all APMs) |
+| Refunds | **Up to 365 days** |
 | Settlement | **Non-instant** — up to 7 days after authorization |
 | Payment type | Bank redirect |
+
+> [!warning] Contradiction · Refund comparisons, January 1, 2027
+> The earlier summary ranked this method first across all PayPal APMs. The guide gives Trustly a refund window of 365 days. The [[source-paypal-portal-zip-manage-refunds|limited-release Zip guide]] specifies no refund time limit.
 
 ## Key Differences vs Other Bank Redirect APMs
 
@@ -93,7 +96,7 @@ Name only (first + last) — same as Bancontact/EPS. No multipage flow images. `
 
 ### Unique `onApprove` behavior
 
-Unlike other APMs where `onApprove` captures the order:
+The Trustly example leaves capture to PayPal. The [[source-paypal-portal-afterpay-js-sdk|Afterpay SDK v6 guide]] also warns against calling capture in `onApprove`.
 
 ```javascript
 onApprove(data) {

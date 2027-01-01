@@ -114,4 +114,4 @@ Same pattern as all other integrations — subscribe to `VAULT.PAYMENT-TOKEN.CRE
 - [[paypal-android-sdk]] — Android SDK overview (modules, CoreConfig, PayPalWebCheckoutClient)
 - [[paypal-vault]] — Vault concept: token types, APPROVED/VAULTED, webhook
 - [[source-paypal-save-cards-android-sdk]] — Card vault Android SDK (same SDK, different client class)
-- [[source-paypal-save-paypal-js-sdk]] — JS SDK equivalent for saving PayPal Wallet
+- [[source-paypal-save-payment-methods#JS SDK — Save PayPal Wallet during purchase|Save PayPal Wallet during purchase with the JavaScript SDK]]

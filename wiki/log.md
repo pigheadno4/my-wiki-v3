@@ -1,5 +1,19 @@
 # Wiki Log
 
+## [2027-01-01] lint | PayPal links and analysis tags
+
+Resolved 11 validation findings across two analyses and six source pages. Preserved all 12 tags in the [[analysis-paypal-radio-button-payment-wall-zh|Chinese payment wall guide]] using inline YAML and indexed it beside the English guide. Corrected ten links covering SDK migration, Pay Later, Checkout, shipping, Venmo and saving PayPal Wallet during purchase.
+
+Checked the destinations against the original ingestion records and the raw guides. Verified five section links against their headings. All eight affected pages and the full 7,962-file validation run passed. The raw files and validator are unchanged.
+
+## [2027-01-01] ingest | PayPal limited-release payment methods
+
+Added 27 sources for [[paypal-klarna|Klarna]] (15), [[paypal-afterpay|Afterpay]] (3) and [[paypal-zip|Zip]] (9). See [[paypal-log|PayPal ingest history]] and [[paypal-apm|alternative payment methods]].
+
+## [2027-01-01] lint | PayPal limited-release payment methods
+
+All 27 source pages passed the scoped checks. The full validator returned the same 11 earlier issues. [Quality report](../tracking/ingest/paypal-new/2027-01-01-limited-release-apms/quality.md)
+
 ## [2027-01-01] ingest | Stripe S65 documentation refresh
 
 Reviewed all 102 remaining December 29 captures. The 92 factual updates span 7 existing and 81 new sources. The other 10 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,636 sources. Topics include [[stripe-elements]], [[stripe-checkout]] and [[stripe-money-management-v2]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S65/results.md)

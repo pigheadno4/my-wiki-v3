@@ -86,4 +86,4 @@ Same pattern as all other integrations — subscribe to `VAULT.PAYMENT-TOKEN.CRE
 
 - [[paypal-vault]] — Vault concept: token types, APPROVED/VAULTED, webhook
 - [[source-paypal-save-cards-orders-api]] — Cards Orders API equivalent (SAQ D, single-step capture)
-- [[source-paypal-save-paypal-js-sdk]] — JS SDK equivalent for PayPal Wallet vault
+- [[source-paypal-save-payment-methods#JS SDK — Save PayPal Wallet during purchase|Save PayPal Wallet during purchase with the JavaScript SDK]]

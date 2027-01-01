@@ -2,21 +2,7 @@
 title: "PayPal 单选按钮支付墙：PayPal + 分期付款（非美国商户，面向美国买家）"
 type: analysis
 date_created: 2026-04-16
-tags:
-  [
-    paypal,
-    pay-later,
-    radio-button,
-    payment-wall,
-    funding-eligibility,
-    marks,
-    standalone-buttons,
-    js-sdk,
-    bnpl,
-    messaging,
-    cross-border,
-    us,
-  ]
+tags: [paypal, pay-later, radio-button, payment-wall, funding-eligibility, marks, standalone-buttons, js-sdk, bnpl, messaging, cross-border, us]
 ---
 
 ## 概述

@@ -33,6 +33,7 @@
 
 - [[analysis-paypal-pay-later-fr-integration-guide]] — PayPal Pay Later FR messaging + button integration for US merchant account (cross-border, limited release)
 - [[analysis-paypal-radio-button-payment-wall]] — PayPal + Pay Later radio button payment wall: funding eligibility gating, marks, standalone buttons
+- [[analysis-paypal-radio-button-payment-wall-zh]] — PayPal 与 Pay Later 单选按钮支付墙（中文版，适用于面向美国买家的非美国商户）
 - [[analysis-paypal-pay-later-ca-integration-guide]] — PayPal Pay Later CA button + message integration: biweekly Pay in 4, CAD, bilingual en_CA/fr_CA
 - [[analysis-paypal-pay-later-multi-country-integration-guide]] — PayPal Pay Later button + message integration for US, FR, GB, IT, ES: per-country products, cross-border messaging, funding eligibility
 - [[analysis-paypal-sdk-v5-vs-v6-multi-country]] — PayPal JS SDK v5 vs v6 multi-country switching: runtime config, React v8→v9, Pay Later messaging, performance patterns, SSR

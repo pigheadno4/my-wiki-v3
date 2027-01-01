@@ -2,7 +2,7 @@
 title: "PayPal"
 type: company
 tags: [paypal, payment-gateway, checkout, venmo, javascript-sdk, orders-api, vault, recurring-payments, payouts, disputes, reporting, agentic-commerce]
-source_count: 416
+source_count: 443
 ---
 
 ## PayPal
@@ -155,6 +155,12 @@ At `cd61bc4` the Braintree sample moves to `@paypal/react-paypal-js@^11.0.0` and
 
 ### PayPal Orders REST API
 
+The limited-release methods use different completion steps.
+
+- [[paypal-klarna|Klarna]] requires capture by authorization ID after automatic or manual authorization. See the [[source-paypal-portal-klarna-overview|Klarna flow]].
+- [[paypal-afterpay|Afterpay]] captures automatically on approval. Wait for the verified capture webhook before fulfillment. See the [[source-paypal-portal-afterpay-orders-api|Afterpay integration]].
+- [[paypal-zip|Zip]] captures automatically on approval. T+3 describes settlement to the merchant’s account. See the [[source-paypal-portal-zip-overview|Zip overview]].
+
 Server-side API for order lifecycle management:
 
 - `POST /v2/checkout/orders` — create order
@@ -252,6 +258,8 @@ See [[paypal-payouts]] and [[source-paypal-payouts-overview]].
 
 ## Disputes
 
+For [[paypal-klarna|Klarna via PayPal]], Klarna or the payment processor decides the dispute. The merchant has 5 calendar days for unauthorized claims and 10 for other disputes. The general PayPal lifecycle below has a different scope. See [[source-paypal-portal-klarna-handle-disputes|Klarna evidence requirements]].
+
 Two resolution paths for buyer-initiated transaction challenges:
 
 - **Resolution Center**: no-code web UI; 9 manual actions (view, message, offer, escalate, accept, evidence, appeal, etc.)
@@ -301,6 +309,36 @@ PayPal supports deep-linking into the native PayPal app on mobile ("App Switch")
 Via `PaymentsController.refundCapturedPayment({ captureId })` — server-side only, using `@paypal/paypal-server-sdk`.
 
 ## Sources
+
+### Limited-release payment methods · January 1, 2027
+
+- [[source-paypal-portal-klarna-overview]] — Klarna through PayPal covers deferred payment choices, merchant eligibility, capture and the refund window.
+- [[source-paypal-portal-klarna-supported-countries-payment-options]] — Klarna merchant locations, buyer options and transaction limits are separate checks.
+- [[source-paypal-portal-klarna-legal-privacy-requirements]] — Klarna disclosures cover checkout data and both order and shipping emails.
+- [[source-paypal-portal-klarna-set-up]] — Klarna setup covers Expanded Checkout, dashboard activation and Partner Referrals v2.
+- [[source-paypal-portal-klarna-create-order]] — Klarna order creation combines the choice of authorization timing with the timing of payment-source submission.
+- [[source-paypal-portal-klarna-create-order-auto-authorization]] — Klarna automatic authorization on approval still needs a separate capture by authorization ID.
+- [[source-paypal-portal-klarna-create-order-manual-authorization]] — Klarna manual authorization separates buyer approval, the authorize call and capture.
+- [[source-paypal-portal-klarna-redirect-buyer]] — Klarna buyer redirects distinguish approval, cancellation and the next authorization step.
+- [[source-paypal-portal-klarna-authorize-payment]] — Klarna manual authorization returns an order ID and a distinct authorization for capture.
+- [[source-paypal-portal-klarna-capture-payment]] — Klarna capture supports partial shipments within the authorization amount and a 28-day window.
+- [[source-paypal-portal-klarna-track-payment-status]] — Klarna payment reconciliation uses verified capture webhooks and a fallback order lookup.
+- [[source-paypal-portal-klarna-handle-errors]] — Klarna errors distinguish order declines, capture denials and approval reversals.
+- [[source-paypal-portal-klarna-reauthorize-order]] — Klarna renewal resets the default 28-day clock and issues a fresh authorization ID.
+- [[source-paypal-portal-klarna-manage-refunds]] — Klarna full and partial refunds use the capture ID and a per-capture ceiling.
+- [[source-paypal-portal-klarna-handle-disputes]] — Klarna disputes have five- or ten-calendar-day response periods depending on the claim.
+- [[source-paypal-portal-afterpay]] — Afterpay covers UK and US installment payments, automatic capture and a 120-day refund window.
+- [[source-paypal-portal-afterpay-orders-api]] — Afterpay Orders v2 requires an invoice ID, automatic capture settings and verified, deduplicated webhooks.
+- [[source-paypal-portal-afterpay-js-sdk]] — Afterpay SDK v6 hosts the name field, opens a popup and leaves capture to PayPal.
+- [[source-paypal-portal-zip-overview]] — Zip through PayPal covers US and Australian buyers, capture on approval and T+3 settlement.
+- [[source-paypal-portal-zip-supported-countries-payment-options]] — Zip product tables distinguish US transaction limits from Australian credit limits and category restrictions.
+- [[source-paypal-portal-zip-set-up]] — Zip activation covers merchant eligibility, sandbox and live webhooks and Partner Referrals v2.
+- [[source-paypal-portal-zip-create-order]] — Zip order creation requires a phone number, invoice ID and explicit capture-on-approval setting.
+- [[source-paypal-portal-zip-redirect-buyer]] — Zip buyer sessions expire after 10 minutes in the US and 168 hours in Australia.
+- [[source-paypal-portal-zip-track-payment-status]] — Zip reconciliation distinguishes order completion, capture success and capture denial.
+- [[source-paypal-portal-zip-handle-errors]] — Zip errors separate capture denial from order decline and session expiry.
+- [[source-paypal-portal-zip-error-codes]] — Zip cancellation codes identify missing fields, seller setup, amount limits and session timeout.
+- [[source-paypal-portal-zip-manage-refunds]] — Zip supports full and multiple partial refunds without a stated time limit and confirms each by webhook.
 
 ### Developer portal updates from December 26, 2026 (P04)
 

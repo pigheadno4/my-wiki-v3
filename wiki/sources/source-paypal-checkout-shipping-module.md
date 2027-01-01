@@ -80,6 +80,6 @@ Identical integration to PayPal — just swap `payment_source.paypal` → `payme
 
 - [[paypal]] — PayPal company overview
 - [[paypal-checkout]] — PayPal Checkout concept page
-- [[source-paypal-checkout-integrate-server-side-shipping]] — earlier source with `orderUpdateCallbackConfig` in context of the integrate guide
+- [[source-paypal-checkout-integrate-one-time-payment#Shipping Callbacks|Shipping callbacks in the Checkout integration guide]] — server-side `orderUpdateCallbackConfig`
 - [[source-paypal-checkout-customize-overview]] — full customization feature catalog
 - [[source-paypal-best-practices-one-time-payment]] — references shipping callbacks as required for physical goods

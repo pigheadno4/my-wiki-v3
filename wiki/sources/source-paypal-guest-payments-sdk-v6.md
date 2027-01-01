@@ -74,7 +74,7 @@ Integration guide for accepting card/debit payments without requiring payers to 
 
 - [[source-paypal-card-fields-sdk-v6]] — Card fields (hosted iframes) — alternative card integration pattern
 - [[source-paypal-payments-quickstart]] — Standard PayPal button quickstart
-- [[source-paypal-venmo-sdk-v6]] — Venmo SDK v6 (US-only, similar pattern)
+- [[source-paypal-pay-with-venmo|Pay with Venmo]] — [[paypal-venmo-sdk-v6|JavaScript SDK v6 guide for US merchants and buyers]]
 - [[paypal-expanded-checkout]] — Expanded checkout concept page
 
 ## Raw Sources

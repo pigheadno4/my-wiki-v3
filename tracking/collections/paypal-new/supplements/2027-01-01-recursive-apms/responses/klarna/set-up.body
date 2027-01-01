@@ -1,0 +1,204 @@
+---
+title: Set up
+badges:
+  - type: neutral
+    text: LIMITED
+---
+
+# Set up (/limited-release/alternative-payment-methods/klarna/set-up)
+
+
+
+You can use the steps in this section to ensure that your accounts and environment are set up to accept Klarna payments.
+
+## Prerequisite [#prerequisite]
+
+A PayPal business account with Expanded Checkout enabled.
+
+## Set up sandbox account [#set-up-sandbox-account]
+
+1. [Sign up for a PayPal developer account](/). On successful signup, PayPal automatically creates your sandbox environment. The sandbox environment mimics real-world transactions and includes a business and personal account by default. Use the personal account to approve Klarna payments and the business account to receive money. You can create additional business and personal accounts as needed.
+
+2. **Set up the sandbox environment:**
+
+   1\. Go to your [PayPal developer account sandbox](/sandbox-testing/overview) and toggle to **Sandbox**.
+
+   2\. Go to **Apps & Credentials** and select **Create App**.
+
+   3\. Enter your app name, set the **Type** to **Merchant**, choose the sandbox business account, and select **Create App**. The app details page will be displayed.
+
+   4\. Configure a webhook listener for the app and subscribe to events:
+
+   * In the app details page, go to **Sandbox Webhooks**.
+   * Select **Add Webhook**.
+   * Enter a Webhook URL (your server endpoint for PayPal notifications), select the events to subscribe to, and select **Save**.
+
+   The webhook listener is now configured, and a Webhook ID is displayed. Store the ID for verification in your app code. For more information, see [Use webhooks](/limited-release/alternative-payment-methods/klarna/accept-klarna-payments/track-payment-status/#use-webhooks).
+
+3. **Retrieve sandbox app credentials:** To integrate and test Klarna payments, you need the following sandbox credentials:
+   * **Client ID**: App identifier for authentication.
+   * **Client Secret**: App credential for authorization.
+
+4. **To retrieve the sandbox credentials:**
+   * Go to your [PayPal developer account](https://www.paypal.com/signin?returnUri=https%3A%2F%2Fdeveloper.paypal.com%2Fdashboard%2F\&intent=developer\&ctxId=ul54127753dcf64659987999109c9b99c4) and switch to **Sandbox**.
+   * Go to **Apps & Credentials > API Credentials > REST API apps**.
+   * Copy the **Client ID** and **Client Secret** listed next to your app name and save them.
+
+5. **Retrieve sandbox account credentials:** To test your Klarna integration end-to-end, run your app, simulate a checkout flow, log in to your personal PayPal account to approve the Klarna payment, and confirm that money is received in your business PayPal account. You need sandbox login credentials for both accounts. For information on accessing or resetting these credentials, see [Get sandbox account credentials](/api/rest/#link-getsandboxaccountcredentials).
+
+6. [Set up the development environment](/v5/expanded/get-started#set-up-your-development-environment-in-nodejs).
+
+## Set up production business account [#set-up-production-business-account]
+
+1. Log in to the [PayPal Developer Dashboard](/dashboard) and switch to the **Live** environment.
+2. Go to **Apps & Credentials** and create a new app or select an existing app.
+3. In the app's **Features** tab, ensure **Accept payments** is enabled.
+
+   * Configure a webhook listener for the app and subscribe to events:
+     * On the app details page, go to **Live Webhooks**.
+     * Select **Add Webhook**.
+     * Enter your Webhook URL (the server endpoint where notifications from PayPal are sent), select the events the app wants to subscribe to, and select **Save**.
+     * \[**Recommended**] Subscribe to the following events:
+       * CHECKOUT.ORDER.APPROVED
+       * PAYMENT.AUTHORIZATION.CREATED
+       * PAYMENT.CAPTURE.COMPLETED
+       * PAYMENT.CAPTURE.DENIED
+     * Click **Save**. A Webhook ID will be generated.
+
+   The webhook listener is successfully configured, and a Webhook ID is displayed. You can store the ID and use it in your app code to verify the source sending messages to your listener. For more information on webhooks, see [Use webhooks](/limited-release/alternative-payment-methods/klarna/accept-klarna-payments/track-payment-status/#use-webhooks).
+4. Copy your **Client ID** and **Secret** for the live app.
+5. Enable Klarna for the production account.
+
+## Onboard Klarna payments [#onboard-klarna-payments]
+
+You can enable Klarna using one of the following methods:
+
+* [Enable Klarna from your PayPal dashboard](#enable-klarna-paypal-dashboard)
+* [Request approval to enable Klarna](#request-approval-enable-klarna)
+
+### Enable Klarna from your PayPal dashboard [#enable-klarna-from-your-paypal-dashboard]
+
+If you have an eligible PayPal business account, you can enable Klarna directly from your dashboard:
+
+1. Log in to your PayPal business account.
+2. Go to **Account Settings** > **Products & Services** > **Payment Methods**.
+3. Find **Klarna** and select **Get Started**.
+4. Follow the on-screen prompts to complete onboarding and activate Klarna payments on your accounts.
+
+Once enabled, go to **Payment Options** to manage your Klarna settings or continue integration.
+
+### Request approval to enable Klarna [#request-approval-to-enable-klarna]
+
+If you don't see Klarna in your dashboard, request approval by visiting the links below:
+
+* **Sandbox**: [https://www.sandbox.paypal.com/unifiedonboarding/entry?country.x=\&products=KLARNA](https://www.sandbox.paypal.com/unifiedonboarding/entry?country.x=%3CSeller_Country%3E\&products=KLARNA)
+* **Live**: [https://www.paypal.com/unifiedonboarding/entry?country.x=\&products=KLARNA](https://www.paypal.com/unifiedonboarding/entry?country.x=%3CSeller%20Country%3E\&products=KLARNA)
+
+Klarna payments are activated after PayPal verifies eligibility and completes a compliance review.
+
+## Partner information - onboard merchants [#partner-information---onboard-merchants]
+
+As a partner, you can [onboard your merchants](/platforms/seller-onboarding/before-payment/) so they can receive Klarna as a payment method. You can also [build the onboarding process](/platforms/seller-onboarding/build-onboarding/) into your software.
+
+Use a valid [access token](/api/rest/#3-get-access-token) and send a POST request to `/v2/customer/partner-referrals` with all required request parameters to generate a sign-up link that directs your merchants to PayPal onboarding. Ensure to include your merchant's information in the API call to pre-fill the PayPal sign-up flow.
+
+> **Note:** **Note**: To accept Klarna payments, set products to `products` to `KLARNA`. This is only supported with the v2 Partner Referrals API.
+
+#### Sample request
+
+```text lineNumbers
+curl -v -X POST https://api-m.sandbox.paypal.com/v2/customer/partner-referrals \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <Access-Token>" \
+  -H "PayPal-Partner-Attribution-Id: <BN-CODE>" \
+  -d '{
+    "business_entity": {
+      "business_type": { "type": "PRIVATE_CORPORATION" },
+      "addresses": [
+        {
+          "address_line_1": "Parkstr. 22",
+          "admin_area_1": "Province",
+          "postal_code": "10439",
+          "country_code": "DK",
+          "type": "WORK"
+        }
+      ]
+    },
+  "email": "accountemail@example.com",
+  "preferred_language_code": "da-DK",
+    "tracking_id": "testklarna123122",
+    "partner_config_override": {
+      "partner_logo_url": "https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg",
+      "return_url": "https://testklarna.com/merchantonboarded",
+      "return_url_description": "the url to return the merchant after the PayPal onboarding process.",
+      "action_renewal_url": "https://testklarna.com/renew-expired-url",
+      "show_add_credit_card": true
+    },
+    "operations": [
+      {
+        "operation": "API_INTEGRATION",
+        "api_integration_preference": {
+          "rest_api_integration": {
+            "integration_method": "PAYPAL",
+            "integration_type": "THIRD_PARTY",
+            "third_party_details": {
+              "features": [
+                "PAYMENT",
+                "REFUND",
+                "ACCESS_MERCHANT_INFORMATION"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "products": [ "KLARNA" ],
+    "legal_consents": [
+      { "type": "SHARE_DATA_CONSENT", "granted": true }
+    ]
+  }'
+```
+
+#### Sample response
+
+```json lineNumbers
+{
+  "links": [
+  {
+    "href": "https://api-m.sandbox.paypal.com/v2/customer/partner-referrals/ZjcyODU4ZWYtYTA1OC00ODIwLTk2M2EtOTZkZWQ4NmQwYzI3RU12cE5xa0xMRmk1NWxFSVJIT1JlTFdSbElCbFU1Q3lhdGhESzVQcU9iRT0=",
+    "rel": "self",
+    "method": "GET",
+    "description": "The read referral data shared by the partner."
+  },
+  {
+    "href": "https://api-m.sandbox.paypal.com/bizsignup/partner/entry?referralToken=ZjcyODU4ZWYtYTA1OC00ODIwLTk2M2EtOTZkZWQ4NmQwYzI3RU12cE5xa0xMRmk1NWxFSVJIT1JlTFdSbElCbFU1Q3lhdGhESzVQcU9iRT0=",
+    "rel": "action_url",
+    "method": "GET",
+    "description": "The target web redirect URL for the next action."
+  }]
+}
+```
+
+**Partner-specific information**
+
+* Pass the build notation (BN) code of the partner in the [PayPal-Partner-Attribution-Id](/api/rest/requests/#paypal-partner-attribution-id) header for server-side calls to the Orders API. PayPal uses this information for reporting and tracking purposes. To find your BN code, see [Code and Credential Reference](/platforms/create-account/#bn-code).
+
+#### Request body parameters
+
+| Parameter name                             | Description                                                                                                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `business_entity`<br />Required, string    | Merchant's business details, including type and address.                                                                                |
+| `operations`<br />Required, array          | List of operations to perform, such as API integration preferences.                                                                     |
+| `legal_consents`<br />Required, array      | Consents received from the merchant. If `SHARE_DATA_CONSENT` is not granted, PayPal does not store the customer data.                   |
+| `products`<br />Required, array            | PayPal products to which the partner wants to onboard the customer.<br /><br />For Klarna payments, set it to `KLARNA`.                 |
+| `tracking_id`<br />                 string | Partner's unique identifier for this customer.<br /><br />Use this ID to track the status of your merchant as they complete onboarding. |
+
+#### Response parameters
+
+| Parameter name                 | Description                                                                                                                                                                                                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `links`<br />object            | HATEOAS links for order actions.                                                                                                                                                                                                                                             |
+| `links.self`<br />string       | HATEOAS self link.<br /><br />Send a `GET` request to this link to retrieve the referral data and obtain a new `action_url` if the previous one has expired.                                                                                                                 |
+| `links.action_url`<br />string | HATEOAS action\_url link.<br /><br />Use the `action_url` link to redirect merchants to PayPal onboarding.<br />This link can be used only once.<br /><br />To obtain a new `action_url` after it expires, send a `GET` request to the `self` link provided in the response. |
+
+> **Note:** **Note**: When you send a `GET` request to `/v2/customer/partner-referrals/{partner_referral_id}`, the response only includes the user data you provided for the merchant. It does not include any information the merchant may have entered directly on PayPal.com.

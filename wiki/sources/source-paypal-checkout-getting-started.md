@@ -71,8 +71,8 @@ Environment variables: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`
 
 - [[paypal]] — PayPal company overview
 - [[paypal-checkout]] — PayPal Checkout concept page
-- [[javascript-sdk]] — PayPal JS SDK concept
-- [[orders-api]] — PayPal Orders REST API
+- [[paypal-web-sdk|PayPal JavaScript and React SDKs]]
+- [[paypal#PayPal Orders REST API|PayPal Orders REST API]]
 
 ## Images
 

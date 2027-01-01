@@ -34,16 +34,18 @@ Last updated: 2025-07-30
 | Multibanco | voucher | redirect | Portugal | EUR | N/A | N/A |
 | Pay upon Invoice | deferred payment | direct | Germany | EUR | 5 EUR | ≤180 days |
 
-### Payment type taxonomy
+### Payment type taxonomy in the July 2025 table
 
 - **Push**: payer-initiated from a digital wallet (Apple Pay, Google Pay) — `direct` flow, no redirect
 - **Bank redirect**: payer redirected to their bank's interface to authorize — all the European bank APMs
 - **Voucher**: payer receives a reference number to pay at a bank/ATM (Multibanco)
 - **Deferred payment**: pay after delivery (Pay upon Invoice, Germany only)
 
+The later [[source-paypal-portal-afterpay|Afterpay guide]] describes a push payment with a redirect. The direct flow above applies to the two wallets in this table.
+
 ### Notable details
 
-- **Trustly** has the longest refund window: up to **365 days** (vs 180 for all others)
+- In this July 2025 table, **Trustly** has the longest listed refund window at **365 days**. Multibanco shows N/A. The other listed methods show 180 days. The table predates the [[source-paypal-portal-zip-manage-refunds|limited-release Zip refund guide]].
 - **Multibanco**: no minimum amount, **no refunds supported**
 - **Pay upon Invoice**: Germany/EUR only, 5 EUR minimum, `direct` flow
 - **Przelewy24**: supports both PLN and EUR
