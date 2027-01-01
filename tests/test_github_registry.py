@@ -1142,6 +1142,7 @@ class RegistryTests(unittest.TestCase):
                     "latest-stable",
                     "all-stable",
                 ),
+                VersionTrack("package:braintree-web@4.0.0-alpha.0", "none", "none"),
             ),
             braintree.version_tracks,
         )

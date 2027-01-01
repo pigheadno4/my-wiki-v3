@@ -249,10 +249,12 @@ def _build_row(
         )
     )
     actionable = min(actionable_items, key=order, default=None)
+    pins = repo.manual_prerelease_ids
     accepted = tuple(
         item
         for item in items
         if item.state not in ("discovered", "collection_failed", "needs_manual_review")
+        and not any(change.release_id in pins for change in item.package_changes)
     )
     latest_accepted = max(
         accepted,

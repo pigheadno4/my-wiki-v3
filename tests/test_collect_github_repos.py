@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 from unittest import mock
 from contextlib import redirect_stdout
@@ -33,6 +34,7 @@ from collect_github_repos import (  # noqa: E402
     supplement_one,
 )
 from github_capsule_policy import CapsuleConfig  # noqa: E402
+from github_collection_index import build_collection_index  # noqa: E402
 from github_registry import RepoConfig, VersionTrack  # noqa: E402
 from github_releases import (  # noqa: E402
     ReleaseCandidate,
@@ -181,6 +183,56 @@ class CollectGitHubReposTests(unittest.TestCase):
         tag(self.remote, "@other/sdk@99.0.0")
         result = self.collect(release_mode="future")
         self.assertEqual("unchanged", result.state)
+
+    def test_manual_prerelease_is_not_a_stable_baseline_or_periodic_candidate(self):
+        package = "@paypal/paypal-js"
+        alpha = package + "@11.0.0-alpha.0"
+        self.config = replace(self.config, version_tracks=(
+            self.config.version_tracks[0],
+            VersionTrack("package:" + alpha, "none", "none"),
+        ))
+
+        def publish(version):
+            commit_files(self.remote, {
+                "packages/paypal-js/package.json": package_manifest(package, version),
+            }, "release " + version)
+            tag(self.remote, package + "@" + version)
+
+        self.collect()
+        publish("11.0.0-alpha.0")
+        publish("11.0.0-alpha.1")
+        tag(self.remote, alpha + "+other")
+        self.assertEqual("unchanged", self.collect(release_mode="future").state)
+        self.assertEqual("not_available", self.collect(
+            release_mode=None, release=package + "@11.0.0-alpha.1").state)
+        self.assertEqual("not_available", self.collect(
+            release_mode=None, release=alpha + "+other").state)
+        result = self.collect(release_mode=None, release=alpha, collection_date="2026-07-21")
+        self.assertEqual("awaiting_approval", result.state, result.errors)
+        items = load_work_items(self.root / "tracking/github/work-items.json")
+        pin = next(item for item in items if item.work_item_id in result.work_item_ids)
+        self.assertEqual("", pin.package_changes[0].from_version)
+        self.assertEqual("full", pin.recommended_mode)
+        row = build_collection_index(
+            (self.config,), items, {}, date(2026, 7, 21)
+        )["repositories"][0]
+        self.assertEqual(package + "@10.0.0", row["last_accepted_ref"])
+        self.assertEqual(alpha, row["latest_discovered_ref"])
+
+        notes = mock.Mock(side_effect=self.release_notes)
+        publish("10.0.1")
+        result = self.collect(release_mode="future", release_notes_fetcher=notes)
+        self.assertEqual((package + "@10.0.1",), result.release_ids)
+        self.assertFalse(any(call.args[1].prerelease for call in notes.call_args_list))
+        publish("11.0.0")
+        self.assertEqual("needs_manual_review", self.collect(release_mode="future").state)
+        self.config = replace(self.config, version_tracks=self.config.version_tracks + (
+            VersionTrack("package:" + package + "@11", "latest-stable", "all-stable"),
+        ))
+        stable = self.collect(release_mode="future")
+        items = load_work_items(self.root / "tracking/github/work-items.json")
+        final = next(item for item in items if item.work_item_id in stable.work_item_ids)
+        self.assertEqual("10.0.1", final.package_changes[0].from_version)
 
     def test_future_dry_run_flags_untracked_major_without_writing(self):
         tag(self.remote, "@paypal/paypal-js@11.0.0")

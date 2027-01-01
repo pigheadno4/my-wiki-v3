@@ -122,7 +122,7 @@ def discover_untracked_major_releases(config: RepoConfig, clone_path: Path) -> T
     ceilings: Dict[str, int] = {}
     for track in config.version_tracks:
         package, target = _track_scope(track)
-        if package is not None:
+        if package is not None and target.prerelease is None:
             ceilings[package] = max(ceilings.get(package, -1), target.major)
     tags, _ = _remote_tag_metadata(clone_path)
     found = set()

@@ -6,6 +6,10 @@ tags: [braintree, github-repository, operations]
 
 > Braintree-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2027-01-01] ingest | braintree-web@4.0.0-alpha.0 (pinned prerelease)
+
+Full additive ingest `github-99e800280a0c7b5ed538` at `9672fcf9dcd6100b74ca863e8691bb7bfc019dc6` with approved focused reading. Included the one-time `MIGRATION.md` supplement, reviewed payment and migration paths against stable v3, and checked file sizes, hashes and Git blob IDs for the 251-file preview, 333-file stable snapshot and guide. [[source-github-braintree-web]] and [[changelog-github-braintree-web]] distinguish Promise migration, PayPal v5 intent and v6 vaulting, missing return helpers, Venmo usage, wallet readiness and 3DS2. Updated five concepts and the Braintree catalog. Preserved all v3 history, `3.148.0` as the weekly stable baseline and the existing source count. No production or live payment test.
+
 ## [2026-12-28] ingest | Android Drop-in `default-branch@279ec67`
 
 Focused delta `github-722e18984d3a7d49d760` from `55fc0bd`, after iOS. Reviewed both READMEs with credential values hidden, the comparison and cumulative source and changelog. Verified 330 file sizes, SHA-256 hashes and Git blob IDs. Only the README changed. The v6 table and notice now match the website: deprecated October 1, 2026 and unsupported October 1, 2027. Updated [[braintree-android-sdk]], [[source-github-braintree-android-drop-in]], [[changelog-github-braintree-android-drop-in]], the 3DS notice and the catalog. Preserved the July and September notices as history, the certificate guidance, the October tooling qualification and `drop-in@6.17.0`. No new release, source page or payment code change.

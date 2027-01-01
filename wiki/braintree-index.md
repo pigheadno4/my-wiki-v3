@@ -917,8 +917,8 @@ Operations history: [[braintree-log]]
 - [[changelog-github-braintree-php]] - PHP releases `6.37.0` through `6.40.1`, including the integer ID regression and fix (github-repo, updated 2026-12-26)
 - [[source-github-braintree-ruby]] - cumulative Ruby history through 4.42.0: reversal/external vault, preferred token, path-ID/security and ACH/refund/query boundaries; all earlier knowledge retained (github-repo, updated 2026-10-29)
 - [[changelog-github-braintree-ruby]] - package-qualified Ruby ledger through 4.42.0 with migration/error/implementation limits (github-repo, updated 2026-10-29)
-- [[source-github-braintree-web]] — cumulative `braintree-web` knowledge through `3.148.0`: v6 cleanup, conditional shopper-session forwarding and Instant Verification shim fix; all earlier version history preserved (github-repo, updated 2026-11-06)
-- [[changelog-github-braintree-web]] — package-qualified Braintree Web release ledger from `3.143.0` through `3.148.0` (github-repo, updated 2026-11-06)
+- [[source-github-braintree-web]] — stable `3.148.0` and earlier v3 history plus separately pinned `4.0.0-alpha.0`: migration guide, PayPal v5/v6, Venmo, wallets and 3DS2 (github-repo, updated 2027-01-01)
+- [[changelog-github-braintree-web]] — stable `3.143.0` through `3.148.0` and independent September `4.0.0-alpha.0` prerelease (github-repo, updated 2027-01-01)
 - [[source-github-credit-card-type]] - cumulative detector evidence through `10.3.1`: two added Elo ranges, preserved 10.3.0 Troy baseline/notes revision and validation boundaries (github-repo, updated 2026-11-07)
 - [[changelog-github-credit-card-type]] - package-qualified 10.3.0 notes revision then 10.3.1 delta ledger; all earlier history preserved (github-repo, updated 2026-11-07)
 - [[source-github-uuid]] - `@braintree/uuid@2.0.0` secure UUID v4 generation, global Web Crypto fallback chain, explicit failure behavior, and consumer-version boundary (github-repo, 2026-08-31)
@@ -956,7 +956,7 @@ Operations history: [[braintree-log]]
 - [[braintree-marketplace]] - provider-specific sub-merchant onboarding, transaction, funding and testing routes with unresolved recurring-billing conflict
 - [[braintree-sdk-release-automation]] - engineering release workflow and evidence boundaries, not payment functionality
 - [[braintree-fraud-tools]] - Basic Fraud Tools risk-threshold and AVS/CVV routes, not 3DS or premium product evidence
-- [[braintree-3d-secure]] - cardholder authentication, enrollment and conditional liability-shift boundaries
+- [[braintree-3d-secure]] - cardholder authentication, enrollment and conditional liability-shift boundaries; v4 alpha challenge and liability payloads
 - [[braintree-fraud-protection]] - named Fraud Protection gateway-decision route, distinct from Advanced
 - [[braintree-fraud-protection-advanced]] - Advanced risk-score, review and Not Evaluated routes
 - [[braintree-kount-custom]] - Kount Custom decision handoff, finality and responsibility split
@@ -964,8 +964,8 @@ Operations history: [[braintree-log]]
 - [[braintree-effortless-chargeback-protection]] - Effortless reason-code evidence and non-waived fee boundaries
 
 - [[braintree-payment-platform]] - merchant/gateway roles, product orientation, interaction channels and separate funding route
-- [[braintree-payment-methods]] - provider-wide method eligibility and collected deprecation conflict
-- [[braintree-apple-pay]] - Braintree-specific Apple Pay availability, device/browser scope, DPAN, consent and certificate routes
+- [[braintree-payment-methods]] - provider-wide method eligibility and collected deprecation conflict; v4 alpha Venmo usage and amount requirements
+- [[braintree-apple-pay]] - Braintree-specific Apple Pay availability, device/browser scope, DPAN, consent and certificate routes; v4 alpha web script readiness
 - [[braintree-currencies]] - presentment/settlement distinction and qualified multi-currency setup
 - [[braintree-data-migration]] - inbound versus outbound migration routes, not backup or failover
 
@@ -973,7 +973,7 @@ Operations history: [[braintree-log]]
 - [[braintree-control-panel]] — gateway administration, Dashboard limits, and separate environments
 
 - [[braintree-server-sdk]] - shared gateway operations and a Node.js, PHP and Ruby comparison of ID validation, zero values and lookup errors
-- [[braintree-web-sdk]] — modular client/nonce architecture and exact-version evidence boundaries
+- [[braintree-web-sdk]] — modular client/nonce architecture and exact-version evidence boundaries; v3 stable vs v4 alpha migration
 - [[braintree-web-drop-in]] - prebuilt checkout UI, pinned SDK dependency, and scheduled deprecation
 - [[braintree-android-sdk]] - native Android request/launcher/result architecture, PayPal/Venmo behavior, and independently versioned Drop-in boundary
 - [[braintree-ios-sdk]] - native iOS authorization/nonce architecture, PayPal/Venmo/Apple Pay, and independently versioned Drop-in boundary
@@ -986,7 +986,7 @@ Operations history: [[braintree-log]]
 
 - [[card-brand-detection]] - generic brand inference, ambiguity, UI metadata, and validation/acceptance boundary
 - [[payment-input-formatting]] - generic pattern, paste, caret, browser-compatibility, and validation boundaries
-- [[paypal-braintree-integration]] — PayPal Web SDK v6 sessions converted to Braintree payment-method nonces
+- [[paypal-braintree-integration]] — PayPal Web SDK v6 sessions converted to Braintree payment-method nonces; alpha vaulting, approval and return handling
 
 ## Operations
 

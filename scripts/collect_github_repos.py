@@ -718,7 +718,7 @@ def _collect_release_attempt(
         prior_tags = {
             retained.tag
             for candidate in candidates
-            for retained in [_latest_prior(history.get(candidate.package, ()), candidate.version)]
+            for retained in [_latest_prior(config, history, candidate)]
             if retained is not None
         }
         fetch_required_refs(
@@ -1177,8 +1177,13 @@ def _select_candidates(
     existing = _existing_release_ids(
         tuple(item for item in items if item.repo_id == config.id)
     )
+    pins = config.manual_prerelease_ids
+    existing.difference_update(pins)
     discovered: Dict[str, ReleaseCandidate] = {}
     for track in config.version_tracks:
+        pin = track.manual_prerelease_id
+        if pin and release != pin:
+            continue
         rows = discover_release_candidates(effective, clone_path, track)
         if release is not None:
             package, version = parse_package_release(release)
@@ -1196,7 +1201,7 @@ def _select_candidates(
                 track, rows, existing_versions=versions, mode=release_mode or "backfill"
             )
             retained = tuple(row for row in rows if _release_id(row) in existing)
-            selected = new_selected + retained
+            selected = tuple(row for row in new_selected + retained if _release_id(row) not in pins)
         for candidate in selected:
             identity = _release_id(candidate)
             prior = discovered.get(identity)
@@ -1237,7 +1242,7 @@ def _prepare_group(
             if evidence is not None
             else run_git(["show", "-s", "--format=%cI", candidate.commit_sha], clone_path)
         )
-        prior = _latest_prior(history.get(candidate.package, ()), candidate.version)
+        prior = _latest_prior(config, history, candidate)
         if _release_id(candidate) in revised_release_ids:
             changed_paths = ()
             from_paths = ()
@@ -1439,7 +1444,7 @@ def _record_failed_collection(
     if not changes and failed_group:
         history = _load_retained_history(root, config)
         changes = tuple(
-            _candidate_failure_change(candidate, history) for candidate in failed_group
+            _candidate_failure_change(config, candidate, history) for candidate in failed_group
         )
     work_ids: Tuple[str, ...] = ()
     state = "needs_manual_review" if manual_review else "collection_failed"
@@ -1595,10 +1600,11 @@ def _failure_change(root: Path, context: _PackageContext) -> PackageChange:
 
 
 def _candidate_failure_change(
+    config: RepoConfig,
     candidate: ReleaseCandidate,
     history: Dict[str, List[_RetainedRelease]],
 ) -> PackageChange:
-    prior = _latest_prior(history.get(candidate.package, ()), candidate.version)
+    prior = _latest_prior(config, history, candidate)
     prior_version = prior.version if prior is not None else ""
     mode, reasons = recommend_ingest_mode(
         ChangeSignals(
@@ -2055,15 +2061,19 @@ def _load_retained_history(
 
 
 def _latest_prior(
-    history: Sequence[_RetainedRelease], version: str
+    config: RepoConfig,
+    history: Dict[str, List[_RetainedRelease]],
+    candidate: ReleaseCandidate,
 ) -> Optional[_RetainedRelease]:
-    target = parse_semver(version)
-    if target is None:
+    target = parse_semver(candidate.version)
+    pins = config.manual_prerelease_ids
+    if target is None or _release_id(candidate) in pins:
         return None
     eligible = [
         item
-        for item in history
-        if parse_semver(item.version) is not None
+        for item in history.get(candidate.package, ())
+        if item.package + "@" + item.version not in pins
+        and parse_semver(item.version) is not None
         and compare_semver(parse_semver(item.version), target) < 0
     ]
     return max(eligible, key=lambda item: _semver_key(item.version)) if eligible else None

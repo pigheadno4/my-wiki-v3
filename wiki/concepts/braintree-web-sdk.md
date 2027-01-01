@@ -93,6 +93,19 @@ Optional `paypalCheckoutV6.create({ shopperSessionId })` can forward shopper-ses
 
 Instant Verification removes only a trailing literal `?customer_id=` from string authorization fingerprints before passing the redirect's `at` value. It does not strip arbitrary query strings or validate the JWT. The direct `credit-card-type` pin changes `10.2.0` -> `10.3.1`; no dependency-internal behavior is inferred. Earlier return recovery, locale, BIN and saved-payment findings remain version-qualified. [[source-github-braintree-web]] [[changelog-github-braintree-web]]
 
+## Pinned v4 preview: 4.0.0-alpha.0
+
+> [!info] Evolving
+> Keep `3.148.0` as the stable baseline. The September 14 alpha predates several retained v3 releases. Its README advises against production use. Compare contracts, not just major numbers. [[source-github-braintree-web]] [[changelog-github-braintree-web]]
+
+- **Async code:** replace trailing error-first callbacks with `await` or Promise handlers, including rejection handling. A stale callback can be ignored without an exception. Keep payment lifecycle handlers such as `onApprove` and event continuations such as `payload.next()`. Both distributions target ES2017; Node 20+ is for building the SDK.
+- **Configuration:** use the GraphQL configuration shape (`creditCard.supportedCardBrands`, `googlePay`, `venmo`, `paypal.currencyCode`) instead of synthesized v3 flags. Treat an available component as distinct from merchant eligibility. HTTP status and GraphQL error class both matter when mapping failures.
+- **Cards and wallets:** use Hosted Fields `container` and `supportedCardBrands`; review nested liability flags in [[braintree-3d-secure]]. Google Pay uses v2. Check actual Apple Pay JS readiness after creation; see [[braintree-apple-pay]]. For Venmo use explicit `paymentMethodUsage` and supply `totalAmount` for `single_use`; see [[braintree-payment-methods]].
+- **PayPal:** the v5 adapter changes the default checkout intent and requires `pageType`. The v6 adapter still uses approval handlers and a Braintree nonce. Do not assume that newer v3 recovery helpers exist on this alpha. See [[paypal-braintree-integration]].
+
+> [!warning] Contradiction
+> The attached migration guide describes uppercase environment values, but the top-level gateway configuration still lowercases `environment`. It also treats the old Data Collector error as unrelated to the new failure. In retained `3.148.0` and the alpha the same zero-instance condition raises `DATA_COLLECTOR_REQUIRES_CREATE_OPTIONS` (merchant) and `DATA_COLLECTOR_FAILED_TO_INSTANTIATE` (network), respectively. Update error handling for that branch, not every invalid-options error. [[source-github-braintree-web]]
+
 ## Related
 
 - [[source-braintree-docs-guides-hosted-fields-styling-ios-v7]] - 2026-09-16 iOS v7-routed Hosted Fields styling availability notice whose retained body points only to JavaScript v3; not native iOS styling, SDK lifecycle, current availability, or runtime evidence

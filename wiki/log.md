@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-01] ingest | Braintree Web `4.0.0-alpha.0` preview
+
+Added the pinned `9672fcf` prerelease and its migration guide to [[source-github-braintree-web]] and [[changelog-github-braintree-web]]. Preserved stable `3.148.0` and all v3 history. See [[braintree-log]] for scope and [[paypal-braintree-integration]] for the PayPal vaulting and return-flow boundaries.
+
 ## [2026-12-31] ingest | PayPal Developer CLI `2124108`
 
 Added the [[source-github-developer-cli|v6 scaffold and webhook assets]] and [[changelog-github-developer-cli|commit history]]. Distinguished mock events from payment confirmation and compared the listener with AI Toolkit Doctor. See [[paypal-log]].

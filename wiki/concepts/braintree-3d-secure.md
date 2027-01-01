@@ -23,6 +23,10 @@ The schema adds optional `PerformThreeDSecureLookupInput.deviceId`, a stable ide
 
 `ThreeDSecureAuthenticationStatus` adds `SKIPPED_DUE_TO_SMART_AUTHENTICATION` and formally deprecates `SKIPPED_DUE_TO_ADAPTIVE_AUTHENTICATION` in favor of it. The changelog announces this on 2026-10-20, while the deprecation description says since 2026-10-01: retain both dates with their meanings, not as proof of an exact production rollout date. Handle old/new enum values and keep skip status separate from successful authentication, liability shift and payment authorization. Existing deprecations of flattened `ThreeDSecureDetails` fields only gain dated descriptions in this comparison; their nested `authentication` replacements are not new APIs. [[changelog-github-graphql-api]]
 
+## Web SDK preview at 4.0.0-alpha.0
+
+The pinned alpha uses 3DS2 only. Replace the version/bootstrap selection with `challengeDisplay` (default modal or `inline-iframe`). The lookup and authentication iframe events now pass one payload: use `payload.data` or `payload.element` respectively, then call `payload.next()` to continue. Read `threeDSecureInfo.liabilityShifted` and `threeDSecureInfo.liabilityShiftPossible`, not the old top-level flags. A stale property read can silently return `undefined`; the nested output coerces missing flags to false. Keep the stable `3.148.0` integration separate. [[braintree-web-sdk]] [[source-github-braintree-web]]
+
 ## Website Sources
 
 - [[source-braintree-articles-br-transactions-three-d-secure-processing-requirements]] - Brazil article snapshot fetched 2026-09-16 (page metadata updated 2025-04-02) for card-brand-qualified debit-card 3DS processing guidance; not a general mandate, liability-shift, current-policy, merchant-eligibility or sibling-account claim

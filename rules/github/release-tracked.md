@@ -23,6 +23,13 @@ available. Review renamed modules, required roots, API files and budgets before
 adding a new track. Preserve older tracks and evidence; new-major detection never
 collects snapshots, creates ingest work, or approves ingestion by itself.
 
+For an isolated prerelease, use an exact package selector (for example,
+`package:braintree-web@4.0.0-alpha.0`) with both `backfill` and `future` set
+to `"none"`. Collect it only by exact `--release`. It starts a separate full
+baseline, not a stable upgrade. Scheduled checks skip its tag and notes; the pin
+does not replace the accepted stable package, advance the comparison base, or
+authorize the next stable major.
+
 ## Evidence and commands
 
 Each package release links to one exact-SHA snapshot and has its own immutable record:

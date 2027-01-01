@@ -72,6 +72,15 @@ class VersionTrack:
     include_prerelease: bool = False
     pinned_versions: Tuple[str, ...] = ()
 
+    @property
+    def manual_prerelease_id(self) -> str:
+        """An exact, manual-only prerelease is not a scheduled package track."""
+        if self.backfill == self.future == "none":
+            parsed = parse_package_tag(self.selector.removeprefix("package:"))
+            if parsed and parse_semver(parsed[1]).prerelease:
+                return parsed[0] + "@" + parsed[1].removeprefix("v")
+        return ""
+
 
 @dataclass(frozen=True)
 class RepoConfig:
@@ -93,6 +102,10 @@ class RepoConfig:
     capsules: Tuple[CapsuleConfig, ...] = ()
     secret_allowlist: Tuple[SecretAllowlist, ...] = ()
     ingest_required_paths: Tuple[str, ...] = ()
+
+    @property
+    def manual_prerelease_ids(self) -> Tuple[str, ...]:
+        return tuple(pin for track in self.version_tracks if (pin := track.manual_prerelease_id))
 
 
 def load_registry(path: Path) -> Tuple[RepoConfig, ...]:

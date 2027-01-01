@@ -6240,6 +6240,32 @@
   Release: [manifest](../../raw/github/stripe/stripe-terminal-android/releases/stripeterminal/6.2.0/2026-12-29/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-terminal-android/comparisons/stripeterminal/6.1.0--6.2.0/comparison.json)
 
+## `github-99e800280a0c7b5ed538`
+
+- Repository: `braintree/braintree-web`
+- SHA: `9672fcf9dcd6100b74ca863e8691bb7bfc019dc6`
+- Collection date: `2027-01-01`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/braintree/braintree-web/snapshots/2027-01-01-9672fcf/manifest.json)
+- Packet: [review packet](repos/braintree/braintree-web/ingest-packets/github-99e800280a0c7b5ed538/packet.md)
+- Evidence attachment: [manifest](repos/braintree/braintree-web/evidence-attachments/github-99e800280a0c7b5ed538/attachment.json)
+- Review priority: `high`
+- Required reading: `259` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Package releases
+
+- `braintree-web@4.0.0-alpha.0` (recommended `full`)
+  Release: [manifest](../../raw/github/braintree/braintree-web/releases/braintree-web/4.0.0-alpha.0/2027-01-01/manifest.json)
+  Comparison: Not applicable
+
 ## `github-9a387d85474ea0fe16cd`
 
 - Repository: `paypal/paypal-checkout-components`

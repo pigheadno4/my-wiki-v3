@@ -19,6 +19,10 @@ The broader collected payment-method guide describes setup as configuring Apple 
 
 The page says Apple Pay cards can be vaulted and used for recurring billing and split shipment transactions. Separately, it says vaulting Apple Pay cards should only be used when the customer consents during checkout to future merchant-initiated transactions. It warns against using the vaulted card for a future transaction when the customer is present and can authorize the payment, saying that use results in declines. Setup requires Apple Pay certificates and Merchant IDs configured with Braintree and Apple, an iOS and/or JavaScript v3 client integration, and a server integration. For Braintree's iOS client SDK, the page gives the Apple Pay certificate a 25-month expiry and requires keeping it current. Exact device, iframe, processing, liability, fraud-tool and renewal details remain in the source's raw locators. [[source-braintree-payment-methods-apple-pay]]
 
+## Web SDK preview at 4.0.0-alpha.0
+
+The pinned Braintree Web alpha tries to load Apple Pay JS `1.latest` automatically. Review script, frame and image CSP rules, or use `loadApplePaySDK: false` and manage the script explicitly. Component creation can succeed despite a failed script load; `applePayCapabilities()` can then reject with `APPLE_PAY_SDK_NOT_LOADED`. Check readiness before presenting the button. This is not a change to the stable `3.148.0` baseline, merchant provisioning or vaulting consent. [[braintree-web-sdk]] [[source-github-braintree-web]]
+
 ## Sources
 
 - [[source-braintree-docs-guides-apple-pay-configuration-android-v5]] - 2026-09-16 captured Braintree Apple Pay configuration page at an Android v5 route whose body provides no Android configuration and instead directs readers to iOS or JavaScript SDK v3; snapshot navigation only, not native Android support, current platform or SDK availability, environment enablement, completed configuration, or payment-execution proof

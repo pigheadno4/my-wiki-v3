@@ -1165,7 +1165,7 @@ def _retained_diff(
             classification = _classify_file(path, old)
         elif old["sha256"] == new["sha256"]:
             status = "unchanged"
-            classification = _classify_file(path, new)
+            classification = _classify_file(path, new, unchanged=True)
             # Preserve the recorded classification of unchanged nested SCSS in old packets.
             if (classification == "public-source" and path.lower().endswith(".scss")
                     and not path.lower().startswith("src/")):
@@ -1212,13 +1212,16 @@ def _retained_row(
     }
 
 
-def _classify_file(path: str, row: Mapping[str, Any]) -> str:
+def _classify_file(path: str, row: Mapping[str, Any], *, unchanged: bool = False) -> str:
     lowered = path.lower()
     filename = lowered.rsplit("/", 1)[-1]
     if filename in ("license", "notice"):
         return "repository-context"
     if path == ".skills-sync.json":
         return "repository-context"
+    # Existing v3 packets recorded this unchanged npm build input as unclassified.
+    if not unchanged and row.get("package") == "braintree-web" and path == "components.json":
+        return "build-configuration"
     if row.get("package") == "paypal-developer-cli" and path in (
         "assets/init-features.json",
         "scaffold-sources-pin.json",

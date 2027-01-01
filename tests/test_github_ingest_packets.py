@@ -1318,6 +1318,24 @@ class GitHubIngestPacketTests(unittest.TestCase):
         for path in unrelated_paths:
             self.assertEqual("unclassified", classified[path])
 
+    def test_braintree_components_manifest_preserves_unchanged_v3_packet_classification(self):
+        def files(version, components):
+            return {
+                "package.json": self.manifest_content(version),
+                "components.json": (components, "source-capsule", "include-path", "braintree-web"),
+            }
+
+        prior = files("10.0.0", '["paypal","venmo"]')
+        for current, expected in (
+            (files("10.0.1", '["venmo"]'), "build-configuration"),
+            (files("10.0.1", '["paypal","venmo"]'), "unclassified"),
+        ):
+            packet = self.build(prior, current, ())
+            rows = packet.document["packages"][0]["retained_evidence"]["files"]
+            self.assertEqual(expected, next(
+                row["classification"] for row in rows if row["path"] == "components.json"
+            ))
+
     def test_developer_cli_scaffold_configuration_is_limited_to_reviewed_paths_and_source(self):
         paths = ("assets/init-features.json", "scaffold-sources-pin.json")
         files = (*paths, "assets/other.json", "nested/scaffold-sources-pin.json")

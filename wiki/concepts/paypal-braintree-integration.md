@@ -137,6 +137,23 @@ The adapter documents optional `shopperSessionId` on `paypalCheckoutV6.create()`
 
 Teardown now waits for the client and currently assigned frame-service promise, then calls frame-service teardown before analytics. That service closes its frame, removes its dispatch iframe and cleans polling/visibility handlers. Rejected prerequisites still bypass the completion callback; an early authorization-only teardown can capture an undefined frame-service promise before client resolution assigns it. The change does not prove race-free deferred initialization, destruction of every hosted SDK resource or safe repeated teardown. The saved-payment story explicitly cleans both its initial vaulting wrapper and edit wrapper. All earlier returning-buyer, locale and nonce/server boundaries remain preserved. [[source-github-braintree-web]] [[changelog-github-braintree-web]]
 
+## Braintree Web 4.0.0-alpha.0 (pinned preview only)
+
+`3.148.0` remains the stable reference. This earlier prerelease removes trailing completion callbacks, not PayPal lifecycle handlers. With a server-generated client token, ask the v6 adapter for eligible methods. It supplies the delegated SDK with its own order promise; do not transplant the direct PayPal sample's merchant order callback. In `onApprove(data)`, await `tokenizePayment(data)` with the complete object. [[source-github-braintree-web]]
+
+| Buyer action | Braintree v6 path | Preserve through approval |
+| --- | --- | --- |
+| Pay now | One-time checkout | Order/payment identifier and payer ID |
+| Pay and save | `createCheckoutWithVaultSession()` requests a billing agreement | Same purchase identifiers **and** `billingToken`; dropping it selects one-time processing |
+| Save without purchase | `createBillingAgreementSession()` sets up the agreement | Billing token without a purchase; this path alone honors the optional `vault: false` override |
+
+The checkout-with-vault stories display immediate, recurring, subscription and unscheduled terms. Their success message follows tokenization, not a verified charge, durable token or scheduled subscription. Send the nonce to the server and check the actual vault/transaction result. For returning-buyer editing, use the stored token (not the nonce) to generate a fresh client token with `preferredPaymentMethodToken`. Keep the original payment-method JWT for the edit order distinct from the exchanged display token and from vault-initiated checkout. [[source-github-braintree-web]]
+
+> [!warning] Contradiction
+> The alpha's v6 documentation and guarded App Switch example refer to return detection and resumption. Its returned payment and billing-agreement wrappers expose `start` without the `hasReturned` and `resume` helpers available in later v3 releases. Do not infer either automatic recovery or absence of all App Switch support. The v3 shopper-session and frame cleanup changes above also cannot be assumed here. [[source-github-braintree-web]] [[changelog-github-braintree-web]]
+
+The separate PayPal v5 adapter requires an explicit valid `pageType` and defaults checkout to `capture` (internally `sale`). Set `authorize` explicitly in both script loading and payment creation for delayed capture. Opting out of automatic user-ID-token lookup does not suppress an explicit token or the preferred-agreement JWT path. [[source-github-braintree-web]]
+
 ## Returning-Buyer Sample at `06bc2de` (independent commit evidence)
 
 The independent Braintree v6 sample adds a static View/Edit Saved Payment page at `default-branch@06bc2de` (October 1, 2026). That page loads Braintree Web `3.146.0`; its unchanged React entry still loads `3.142.0` and declares `@paypal/react-paypal-js@^10.1.0`. This sample update does not add a React edit component or update the independently versioned PayPal JS packages. [[source-github-v6-web-sdk-with-braintree-sdk-sample-integration]]

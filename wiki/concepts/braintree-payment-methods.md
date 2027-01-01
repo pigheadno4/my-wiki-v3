@@ -18,6 +18,10 @@ Card scope also varies by account and use case: the page distinguishes US from m
 > [!warning] Contradiction
 > The page's opening note equates Visa Click to Pay with Secure Remote Commerce and gives a January 20, 2026 end-of-support date, while its final section calls Secure Remote Commerce a current limited release for eligible merchants. The snapshot does not resolve the conflict; use the source and raw locators rather than inferring current support.
 
+## Venmo on Braintree Web 4.0.0-alpha.0
+
+This pinned preview, not the stable `3.148.0` baseline, requires `paymentMethodUsage: "single_use"` or `"multi_use"`. Single-use creation requires a nonempty `totalAmount` string; this is not currency or amount validation. Mobile/web-login and desktop QR do not build identical requests: the retained QR context sends usage and address options without the same amount field. Do not promise the same display. Multi-use expresses intent to save; a nonce alone does not prove a saved method or a recurring charge. This is Braintree Web evidence, not native PayPal SDK support. [[braintree-web-sdk]] [[source-github-braintree-web]]
+
 ## Sources
 
 - [[source-braintree-docs-guides-samsung-pay-configuration]] - 2026-09-16 unversioned Braintree Configuration route whose retained body supplies no configuration procedure; it deprecates Samsung Pay and the guide and redirects to distinct Pay Later offers documentation, without establishing technical equivalence, migration steps, exact SDK/platform/environment behavior, current availability, merchant eligibility or payment execution

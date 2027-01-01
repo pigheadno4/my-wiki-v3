@@ -2,9 +2,11 @@
 title: "GitHub changelog: braintree/braintree-web"
 type: source
 date_ingested: 2026-07-28
-date_updated: 2026-11-06
+date_updated: 2027-01-01
 original_format: github-repo
 raw_files:
+  - "github/braintree/braintree-web/snapshots/2027-01-01-9672fcf/manifest.json"
+  - "github/braintree/braintree-web/supplements/2027-01-01-9672fcf-df525189/manifest.json"
   - "github/braintree/braintree-web/snapshots/2026-11-05-0b98956/manifest.json"
   - "github/braintree/braintree-web/snapshots/2026-10-19-f3357c4/manifest.json"
   - "github/braintree/braintree-web/snapshots/2026-09-27-893d4e7/manifest.json"
@@ -18,6 +20,8 @@ tags: [braintree, javascript-sdk, changelog, github-repository]
 ## Overview
 
 Chronological release synthesis for `braintree/braintree-web`. Cumulative implementation knowledge belongs in [[source-github-braintree-web]] and the linked immutable snapshots.
+
+Stable baseline: `braintree-web@3.148.0`. The September `4.0.0-alpha.0` entry is a separately pinned preview, ordered by publication date rather than major number.
 
 ## `braintree-web@3.148.0` (release notes: 2026-11-02)
 
@@ -77,6 +81,20 @@ Chronological release synthesis for `braintree/braintree-web`. Cumulative implem
 - [Edit demo](../../../../raw/github/braintree/braintree-web/snapshots/2026-09-27-893d4e7/files/.storybook/stories/PayPalCheckoutV6/EditSavedPayment.stories.ts)
 - [Helper supplement](../../../../raw/github/braintree/braintree-web/supplements/2026-09-27-893d4e7-1540eb0a/manifest.json) and [helper source](../../../../raw/github/braintree/braintree-web/supplements/2026-09-27-893d4e7-1540eb0a/files/.storybook/utils/sdk-config.ts)
 - [Evidence attachment](../../../../tracking/github/repos/braintree/braintree-web/evidence-attachments/github-9eb53b57a85a75efdb3e/attachment.json)
+
+## `braintree-web@4.0.0-alpha.0` (2026-09-14, pinned prerelease)
+
+Initial independent prerelease -> `braintree-web@4.0.0-alpha.0` at SHA `9672fcf9dcd6100b74ca863e8691bb7bfc019dc6`. GitHub publication `2026-09-14T20:12:55Z`. Full additive ingest on 2027-01-01 with focused reading, 251 retained files and one same-SHA migration guide. No prior alpha or sequential comparison. The release notes call this v4.0.0, but the tag, manifest and [README](../../../../raw/github/braintree/braintree-web/snapshots/2027-01-01-9672fcf/files/README.md#L5) identify a preview, not stable v4. The later `3.148.0` remains the stable baseline.
+
+- **Migration:** replace trailing error-first callbacks with Promises, check ES2017 support and GraphQL configuration paths, and distinguish new HTTP/GraphQL errors. Check for 17 exported components vs 23 on stable v3. Review discrepancies about environment casing, the Data Collector failure and `@braintree/wrap-promise` against the retained source.
+- **PayPal:** provide v5 `pageType` and explicitly request `authorize` in both loader and payment creation for delayed capture. Keep v6 lifecycle callbacks. Tokenize the complete approval object including `billingToken` for pay-and-save. The examples do not complete a server charge or create a subscription. Do not assume the later v3 `hasReturned`/`resume`, shopper-session or teardown features.
+- **Venmo:** specify `paymentMethodUsage` and a nonempty string `totalAmount` for single use. Handle payment context, different QR/mobile payloads, specific cancellation codes and unprefixed usernames. Multi-use is not a completed vault operation.
+- **Wallets and cards:** test Apple Pay JS loading and capabilities, Google Pay v2, Hosted Fields options and 3DS2 event continuations/nested liability flags. The US bank login flow is gone.
+- **Updated:** the separate preview section of [[source-github-braintree-web]], [[braintree-web-sdk]], [[paypal-braintree-integration]], [[braintree-payment-methods]], [[braintree-apple-pay]], [[braintree-3d-secure]] and [[braintree]]. Stable v3 sections and periodic selection remain independent.
+
+- [4.0.0-alpha.0 snapshot](../../../../raw/github/braintree/braintree-web/snapshots/2027-01-01-9672fcf/manifest.json), [release identity](../../../../raw/github/braintree/braintree-web/releases/braintree-web/4.0.0-alpha.0/2027-01-01/manifest.json) and [release notes](../../../../raw/github/braintree/braintree-web/releases/braintree-web/4.0.0-alpha.0/2027-01-01/release-notes.md)
+- [4.0.0-alpha.0 migration guide](../../../../raw/github/braintree/braintree-web/supplements/2027-01-01-9672fcf-df525189/files/MIGRATION.md), [supplement manifest](../../../../raw/github/braintree/braintree-web/supplements/2027-01-01-9672fcf-df525189/manifest.json) and [evidence attachment](../../../../tracking/github/repos/braintree/braintree-web/evidence-attachments/github-99e800280a0c7b5ed538/attachment.json)
+- [4.0.0-alpha.0 full packet](../../../../tracking/github/repos/braintree/braintree-web/ingest-packets/github-99e800280a0c7b5ed538/packet.json) and [reading list](../../../../tracking/github/repos/braintree/braintree-web/ingest-packets/github-99e800280a0c7b5ed538/packet.md)
 
 ## `braintree-web@3.145.0` (2026-08-24)
 
